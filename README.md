@@ -59,7 +59,7 @@ See the repository [`LICENSE`](./LICENSE) file for full terms.
 
 ## 中文简介
 
-本仓库为论文 *Why Predecessor Averaging Works: Fixed-Point Structure, Harmonic-Number Collapse, and Size-Weighted Extensions of WTDP-Shapley*（作者：Yang, Chengyi）的**理论分析与交互式可视化配套页面**。
+本仓库为论文 *Why Predecessor Averaging Works: Fixed-Point Structure, Harmonic-Number Collapse, and Size-Weighted Extensions of WTDP-Shapley*（作者：Chengyi, Yang）的**理论分析与交互式可视化配套页面**。
 
 - **内容边界**：仅包含数学理论解析、方法机制对比（精确 MR / MC / TMC / GTG-Shapley / WT-Shapley / 原 WTDP-Shapley / P-WTDP）与交互式可视化展示（`index.html`，默认英文，右上角支持一键切换 **`EN | 中文`**），**不包含**算法本体实现或工程源码。
 - **GitHub Pages 部署**：建仓时 License 选 `None`，将本目录下的 `index.html`、`README.md` 与 `LICENSE` 上传至 GitHub 仓库后，在 `Settings → Pages` 中选择从 `main` 分支根目录部署即可在线访问。
