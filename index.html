@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WTDP-Shapley Theory &amp; Visual Explorer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-box {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border-left: 4px solid #3730a3;
+    }
+    .tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background-color: #312e81;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(49, 46, 129, 0.22);
+    }
+    .lang-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .lattice-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .lattice-node:hover {
+      filter: drop-shadow(0 3px 6px rgba(49, 46, 129, 0.3));
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-start sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-indigo-700">
+            <span class="inline-block w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span data-i18n="headerBadge">Theoretical Analysis &amp; Visual Companion</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5 leading-snug" data-i18n="headerTitle">
+            Why Predecessor Averaging Works: WTDP-Shapley Theory Explorer
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5" data-i18n="headerSubtitle">
+            Chengyi Yang (Digital Research Institute, ENN Group) &middot; Fixed-Point Structure, Harmonic-Number Collapse &amp; Size-Weighted Extensions
+          </p>
+        </div>
+
+        <!-- Language Switcher (Default EN) -->
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 self-start sm:self-center shrink-0" role="group" aria-label="Language switcher">
+          <button id="lang-en" type="button" class="lang-btn active px-2.5 py-1 rounded-md text-xs font-semibold transition">EN</button>
+          <button id="lang-zh" type="button" class="lang-btn px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">中文</button>
+        </div>
+      </div>
+
+      <!-- Primary Tabs -->
+      <nav class="flex flex-wrap gap-1.5" aria-label="Sections">
+        <button id="tab-btn-lattice" type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-tab="lattice" data-i18n="tab1">1. Fixed Point &amp; Lattice</button>
+        <button id="tab-btn-harmonic" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-tab="harmonic" data-i18n="tab2">2. Harmonic Collapse &amp; Reopening</button>
+        <button id="tab-btn-mnist" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-tab="mnist" data-i18n="tab3">3. Real MNIST Replay</button>
+        <button id="tab-btn-pwtdp" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-tab="pwtdp" data-i18n="tab4">4. P-WTDP &amp; Scaling</button>
+        <button id="tab-btn-compare" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-tab="compare" data-i18n="tab5">5. Methods: MC / GTG / WTDP</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Four Core Theoretical Pillars -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-indigo-700 uppercase tracking-wide" data-i18n="pillar1Tag">Theorem 1 &amp; Prop. 1</div>
+        <div class="text-sm font-bold text-slate-900 mt-1" data-i18n="pillar1Title">Affine Fixed Point &amp; Shift Cancellation</div>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="pillar1Body">
+          Equal-weight affine FedAvg utilities are pointwise fixed points of predecessor averaging for |C| &ge; 2. Under fixed cutoff k with exact endpoints, internal layer shifts g(|C|) cancel identically.
+        </p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-teal-700 uppercase tracking-wide" data-i18n="pillar2Tag">Theorem 2 &amp; Remark 2</div>
+        <div class="text-sm font-bold text-slate-900 mt-1" data-i18n="pillar2Title">Harmonic Collapse &amp; Housman Uniqueness</div>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="pillar2Body">
+          Surrogate contrast scales exactly as (k/r)D<sub>k</sub>(i). Within Housman's stratified linear family, unit lower weights plus affine exactness uniquely force b<sub>k</sub> = k(H<sub>n-1</sub> &minus; H<sub>k-1</sub>).
+        </p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-amber-700 uppercase tracking-wide" data-i18n="pillar3Tag">Corollary 1 &amp; Theorem 4</div>
+        <div class="text-sm font-bold text-slate-900 mt-1" data-i18n="pillar3Title">Quadratic Bias &amp; Adaptive Residual</div>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="pillar3Body">
+          Exact centered-quadratic extrapolation bias scales as O(L&Delta;<sup>2</sup><sub>max</sub> log(n/k)/(nk)) (tight as n/k &rarr; &infin;). Adaptive surrogates decompose via local DP innovations E(C) with a sufficient stopping certificate.
+        </p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-rose-700 uppercase tracking-wide" data-i18n="pillar4Tag">Theorem 5 &amp; Prop. 2</div>
+        <div class="text-sm font-bold text-slate-900 mt-1" data-i18n="pillar4Title">Unique Size-Weighted P-WTDP</div>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="pillar4Body">
+          Predecessor-mass weighting is the unique linear rule preserving arbitrary-weight affine FedAvg (T<sub>p</sub> = M<sup>&minus;1</sup>TM), cutting synthetic 50&times; imbalance error by 2.18&times; across 500 paired seeds (482/500 wins).
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: BOOLEAN LATTICE & FIXED POINT                                  -->
+    <!-- ===================================================================== -->
+    <section id="panel-lattice" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="latTitle">Interactive 4-Client Boolean Lattice: Fixed Points &amp; Local Innovations</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1" data-i18n="latDesc">
+              Click any coalition C on the Hasse diagram to inspect its exact utility V(C), surrogate V<sub>hat</sub>(C), and local DP innovation E(C) = V<sub>hat</sub>(C) &minus; T V<sub>hat</sub>(C).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold text-slate-700" for="lat-regime" data-i18n="latRegimeLabel">Utility Regime:</label>
+            <select id="lat-regime" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium">
+              <option value="affine_eq" data-i18n="optAffineEq">Equal-Weight Affine FedAvg</option>
+              <option value="affine_shift" data-i18n="optAffineShift">Affine + Layer Shift g(|C|)</option>
+              <option value="affine_unbal" data-i18n="optAffineUnbal">Unequal Sizes (p = [1, 2, 4, 8])</option>
+              <option value="quadratic" data-i18n="optQuadratic">Equal-Weight Quadratic Curvature</option>
+            </select>
+
+            <label class="text-xs font-semibold text-slate-700 ml-1" for="lat-op" data-i18n="latOpLabel">Operator:</label>
+            <select id="lat-op" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium">
+              <option value="wtdp" data-i18n="optWtdp">Standard WTDP (Unweighted)</option>
+              <option value="pwtdp" data-i18n="optPwtdp">P-WTDP (Mass-Weighted)</option>
+            </select>
+
+            <label class="text-xs font-semibold text-slate-700 ml-1" for="lat-k" data-i18n="latKLabel">Cutoff k:</label>
+            <select id="lat-k" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium">
+              <option value="1">k = 1</option>
+              <option value="2" selected>k = 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formula-box rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed" id="lat-formula-note">
+          T(V<sub>hat</sub>)(C) = (1 / |C|) &Sigma;<sub>j&isin;C</sub> V<sub>hat</sub>(C \ {j}) &nbsp;&nbsp;|&nbsp;&nbsp; T<sub>p</sub>(V<sub>hat</sub>)(C) = [1 / ((|C|&minus;1) p(C))] &Sigma;<sub>j&isin;C</sub> p(C \ {j}) V<sub>hat</sub>(C \ {j})
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Lattice SVG -->
+          <div class="lg:col-span-8 bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto">
+            <svg id="lattice-svg" viewBox="0 0 760 410" class="w-full h-auto min-w-[560px]" role="img" aria-label="4-client Boolean lattice Hasse diagram"></svg>
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-2 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span><span data-i18n="legExact">Exact endpoint / evaluated (r &le; k)</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span><span data-i18n="legImputed">Imputed via predecessor average (k &lt; r &lt; n)</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-rose-600 bg-white inline-block"></span><span data-i18n="legSelected">Selected node</span></span>
+            </div>
+          </div>
+
+          <!-- Node Inspector & Allocation Metrics -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900" data-i18n="inspectorTitle">Coalition Inspector</h3>
+                <span id="insp-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Imputed</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                  <div class="text-slate-500" data-i18n="inspCoalition">Coalition C</div>
+                  <div id="insp-set" class="font-mono-num font-bold text-slate-900 text-sm mt-0.5">{1, 2, 3}</div>
+                </div>
+                <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                  <div class="text-slate-500" data-i18n="inspSize">Size |C| / Mass p(C)</div>
+                  <div id="insp-size" class="font-mono-num font-bold text-slate-900 text-sm mt-0.5">3 / 3.0</div>
+                </div>
+                <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                  <div class="text-slate-500" data-i18n="inspTrue">Exact V(C)</div>
+                  <div id="insp-true" class="font-mono-num font-bold text-indigo-700 text-sm mt-0.5">0.0000</div>
+                </div>
+                <div class="bg-white rounded-lg border border-slate-200 p-2.5">
+                  <div class="text-slate-500" data-i18n="inspSurr">Surrogate V<sub>hat</sub>(C)</div>
+                  <div id="insp-surr" class="font-mono-num font-bold text-amber-700 text-sm mt-0.5">0.0000</div>
+                </div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-slate-500" data-i18n="inspDiff">Pointwise Error V<sub>hat</sub>(C) &minus; V(C)</span>
+                  <span id="insp-err" class="font-mono-num font-semibold text-slate-900">0.0000</span>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="text-slate-500" data-i18n="inspInnov">Local Innovation E(C)</span>
+                  <span id="insp-innov" class="font-mono-num font-semibold text-slate-900">0.0000</span>
+                </div>
+              </div>
+              <p id="insp-explain" class="text-xs text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <!-- Live Shapley Comparison -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900" data-i18n="allocTitle">Shapley Allocation Audit</h3>
+                <span id="lat-rel-l2" class="font-mono-num text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Rel-L2: 0.000%</span>
+              </div>
+              <div id="lat-phi-bars" class="space-y-2 text-xs"></div>
+              <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                <span data-i18n="effLabel">Efficiency &Sigma;&phi;<sub>hat</sub><sub>i</sub> vs. v<sub>N</sub>&minus;v<sub>0</sub></span>
+                <span id="lat-eff-val" class="font-mono-num font-semibold text-emerald-700">Exact</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: HARMONIC COLLAPSE & LAYER REOPENING                            -->
+    <!-- ===================================================================== -->
+    <section id="panel-harmonic" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="harmTitle">Harmonic-Number Collapse, Housman Uniqueness &amp; U-Shaped Layer Reopening</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1" data-i18n="harmDesc">
+              Explore how WTDP's cutoff layer k absorbs all truncated layers r &gt; k into b<sub>k</sub> = k(H<sub>n-1</sub> &minus; H<sub>k-1</sub>), and why the U-shaped predecessor weight w<sub>r-1</sub> reopens high-cardinality layers in adaptive truncation.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+            <div class="flex items-center gap-2">
+              <label for="slider-n" class="text-xs font-semibold text-slate-700"><span data-i18n="sliderN">Clients n</span>: <span id="val-n" class="font-mono-num text-indigo-700">10</span></label>
+              <input id="slider-n" type="range" min="5" max="20" value="10" class="w-24 accent-indigo-700" />
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="slider-k" class="text-xs font-semibold text-slate-700"><span data-i18n="sliderK">Cutoff k</span>: <span id="val-k" class="font-mono-num text-indigo-700">2</span></label>
+              <input id="slider-k" type="range" min="1" max="6" value="2" class="w-24 accent-indigo-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Theoretical KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+            <div class="text-xs text-indigo-800 font-medium" data-i18n="kpiBk">Cutoff Weight b<sub>k</sub> = k(H<sub>n-1</sub>&minus;H<sub>k-1</sub>)</div>
+            <div id="kpi-bk-val" class="font-mono-num text-xl font-bold text-indigo-950 mt-1">3.6579</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5" data-i18n="kpiBkSub">vs. Reduced Shapley b<sub>k</sub> = 1.0000</div>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5">
+            <div class="text-xs text-teal-800 font-medium" data-i18n="kpiCalls">Fixed-k Queries (incl. v<sub>0</sub>, v<sub>N</sub>)</div>
+            <div id="kpi-calls-val" class="font-mono-num text-xl font-bold text-teal-950 mt-1">57</div>
+            <div id="kpi-calls-sub" class="text-[11px] text-teal-700 mt-0.5">5.57% of 1,024 coalitions</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
+            <div class="text-xs text-amber-800 font-medium" data-i18n="kpiQuad">Quadratic Bias Factor S(n,k)</div>
+            <div id="kpi-quad-val" class="font-mono-num text-xl font-bold text-amber-950 mt-1">0.0884</div>
+            <div id="kpi-quad-sub" class="text-[11px] text-amber-700 mt-0.5">log(n/k)/(nk) = 0.0805</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="text-xs text-slate-700 font-medium" data-i18n="kpiWmin">Min vs. Endpoint Weight w<sub>r-1</sub></div>
+            <div id="kpi-wmin-val" class="font-mono-num text-xl font-bold text-slate-900 mt-1">126&times;</div>
+            <div class="text-[11px] text-slate-600 mt-0.5" data-i18n="kpiWminSub">U-shape drives high-layer reopening</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="chartReopenTitle">A. Triggering Weight w<sub>r-1</sub> &amp; Adaptive Layer Reopening</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="chartReopenSub">Evaluated layer r is gated by w<sub>r-1</sub> = [n C(n&minus;1, r&minus;1)]<sup>&minus;1</sup>. At n=10, MNIST-NonIID adaptive counts overlay the U-curve.</p>
+            <div class="relative h-72">
+              <canvas id="chart-reopening"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="chartBkTitle">B. Cutoff Layer Multiplier b<sub>k</sub> vs. Reduced Shapley (b<sub>k</sub> = 1)</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="chartBkSub">Within Housman's stratified family, preserving unit lower weights + affine exactness uniquely determines b<sub>k</sub>.</p>
+            <div class="relative h-72">
+              <canvas id="chart-bk"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theoretical Stopping Certificate Box -->
+        <div class="formula-box rounded-xl p-4 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wide text-indigo-800" data-i18n="certHeading">Sufficient Stopping Certificate for Safe Adaptive Folding (Eq. 18)</div>
+          <div class="text-sm text-slate-900">
+            max<sub>k &le; s &le; n&minus;2</sub> w<sub>s</sub> &middot; max<sub>|C|=k</sub> |v<sub>N</sub> &minus; V<sub>hat</sub>(C)| &lt; &eta; |v<sub>N</sub> &minus; v<sub>0</sub>|
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed" data-i18n="certNote">
+            Because pure averaging never increases the maximum deviation from v<sub>N</sub>, satisfying this inequality at layer k guarantees no higher layer r &gt; k can reopen under the standard adaptive SV_GW rule. Once triggered, remaining layers fold identically via Theorem 4 using stored V<sub>hat</sub> without re-querying imputed coalitions. This certificate is sufficient rather than necessary.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: REAL ROUND-0 MNIST REPLAY & DIAGNOSTIC                         -->
+    <!-- ===================================================================== -->
+    <section id="panel-mnist" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="mnistTitle">Verified Round-0 MNIST Replay (n = 10): Same-Budget Baseline &amp; Direction Reversal</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1" data-i18n="mnistDesc">
+              Replayed directly on saved Round-0 utility tables from Yang et al. (IEEE TBD 2024), validated against historical SV_G and SV_GW records (max discrepancy &le; 2.78&times;10<sup>&minus;17</sup>).
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0" data-i18n="mnistVerifiedBadge">
+            Verified against SV_G &amp; SV_GW (&le; 2.78e-17)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="mnistChartATitle">A. Relative L<sub>2</sub> Error (%) vs. Evaluations (Log Scale)</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="mnistChartASub">Comparing Fixed-k Harmonic Collapse, Same-Budget Reduced Shapley (k=2, 57 calls), Adaptive WTDP-S, and Equal Baselines.</p>
+            <div class="relative h-72">
+              <canvas id="chart-mnist-err"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="mnistChartBTitle">B. Layer Contrast Vector Alignment cos(D<sub>r</sub>, (2/r)D<sub>2</sub>)</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="mnistChartBSub">IID stays positively aligned (&ge; 0.818), while Non-IID label skew reverses direction (cos &rarr; &minus;0.762).</p>
+            <div class="relative h-72">
+              <canvas id="chart-mnist-cos"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-Hoc l2 Diagnostic Box (from Round-5 Review) -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigo-950" data-i18n="diagTitle">Exact Post-Hoc &ell;<sub>2</sub> Diagnostic: Fixed-k=2 WTDP vs. Same-Budget Reduced Shapley (57 Calls)</h3>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-indigo-800 border border-indigo-200" data-i18n="diagBadge">Post-hoc diagnostic (requires true R)</span>
+          </div>
+          <div class="bg-white rounded-lg border border-indigo-100 px-3.5 py-2.5 text-xs sm:text-sm font-serif text-slate-900 overflow-x-auto">
+            &Vert;e<sub>WTDP</sub>&Vert;<sub>2</sub><sup>2</sup> &minus; &Vert;e<sub>red</sub>&Vert;<sub>2</sub><sup>2</sup> = (a / n<sup>2</sup>)(a &Vert;x&Vert;<sub>2</sub><sup>2</sup> &minus; 2 &langle;R, x&rangle;), &nbsp;&nbsp;
+            x = D<sub>2</sub>, &nbsp; R = &Sigma;<sub>r=3..n&minus;1</sub> D<sub>r</sub>, &nbsp; a = 2 &Sigma;<sub>r=3..n&minus;1</sub> (1/r)
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed" data-i18n="diagExplain">
+            For n &gt; 3 and x &ne; 0, fixed-cutoff WTDP at k = 2 has strictly smaller &ell;<sub>2</sub> error (and relative / centered relative L<sub>2</sub> error) than Reduced Shapley if and only if &langle;R, x&rangle; / &Vert;x&Vert;<sub>2</sub><sup>2</sup> &gt; a / 2. This is a post-hoc diagnostic rather than an online selection rule at 57 calls, and does not govern rank inversions.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-white rounded-lg border border-slate-200 p-3">
+              <div class="text-slate-500 font-medium" data-i18n="diagThresh">Exact Threshold a / 2 (n = 10)</div>
+              <div class="font-mono-num text-lg font-bold text-slate-900 mt-0.5">1.329</div>
+              <div class="text-[11px] text-slate-500" data-i18n="diagThreshSub">WTDP wins &ell;<sub>2</sub> iff ratio &gt; 1.329</div>
+            </div>
+            <div class="bg-white rounded-lg border border-emerald-200 p-3">
+              <div class="text-emerald-700 font-semibold">MNIST-IID (split_10_c0_t2)</div>
+              <div class="font-mono-num text-lg font-bold text-emerald-800 mt-0.5">+3.289 &gt; 1.329</div>
+              <div class="text-[11px] text-slate-600" data-i18n="diagIidSub">WTDP 0.267% (3 inv) vs. Reduced 0.964% (9 inv)</div>
+            </div>
+            <div class="bg-white rounded-lg border border-rose-200 p-3">
+              <div class="text-rose-700 font-semibold">MNIST-NonIID (split_10_c1_t2)</div>
+              <div class="font-mono-num text-lg font-bold text-rose-800 mt-0.5">&minus;0.862 &lt; 1.329</div>
+              <div class="text-[11px] text-slate-600" data-i18n="diagNiidSub">Reduced 8.344% (7 inv) vs. WTDP 19.926% (7 inv)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Table 1 -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="tab1Heading">Table 1: Verified Round-0 MNIST Replay &amp; High-Layer Ablations</h3>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+              <button id="t1-filter-both" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm" data-i18n="filterBoth">Both</button>
+              <button id="t1-filter-iid" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">IID</button>
+              <button id="t1-filter-niid" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Non-IID</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2 font-semibold" data-i18n="colMethod">Method</th>
+                  <th class="px-3 py-2 font-semibold text-right" data-i18n="colCalls">Calls</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-iid">IID Rel-L<sub>2</sub>%</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-iid">IID MAPE%</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-iid">IID Inv</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-niid">Non-IID Rel-L<sub>2</sub>%</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-niid">Non-IID MAPE%</th>
+                  <th class="px-3 py-2 font-semibold text-right t1-niid">Non-IID Inv</th>
+                </tr>
+              </thead>
+              <tbody id="table1-body" class="divide-y divide-slate-100 bg-white font-mono-num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: P-WTDP IMBALANCE & SCALING                                     -->
+    <!-- ===================================================================== -->
+    <section id="panel-pwtdp" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="pwTitle">Size-Weighted P-WTDP under Imbalance &amp; Asymptotic Aggregation Scaling</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1" data-i18n="pwDesc">
+              Comparing standard unweighted WTDP against unique mass-weighted P-WTDP across data-size imbalance ratios &rho; = p<sub>max</sub>/p<sub>min</sub>, plus exponential O(n&middot;2<sup>n</sup>) vs. polynomial O(n<sup>k</sup>) aggregation scaling.
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs shrink-0">
+            <button id="pw-mode-500" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm" data-i18n="mode500">500-Seed Confirmation (k=2)</button>
+            <button id="pw-mode-5" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900" data-i18n="mode5">5-Seed Benchmark (k=1,2,3)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 id="pw-chart-title" class="text-sm font-bold text-slate-900" data-i18n="pwChartATitle500">A. Synthetic Non-IID Quadratic FL: 500-Seed Paired Confirmation (k = 2)</h3>
+            <p id="pw-chart-sub" class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="pwChartASub500">Seeds 1001–1500 (n=10, d=20). At &rho;=50, P-WTDP achieves 2.18&times; mean-error reduction (482/500 paired wins; 95% CI [2.085, 2.274]).</p>
+            <div class="relative h-72">
+              <canvas id="chart-pwtdp"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="pwChartBTitle">B. Pure Python Aggregation Overhead: O(n&middot;2<sup>n</sup>) vs. O(n<sup>2</sup>)</h3>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3" data-i18n="pwChartBSub">5-trial median excluding model evaluation and input prep (Intel Xeon Platinum 8481C, Python 3.11.2): 31,168&times; faster at n=18; 0.133 ms at n=50.</p>
+            <div class="relative h-72">
+              <canvas id="chart-timing"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Component Ablations & Theoretical Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900" data-i18n="abl1Title">Pure Affine Ablation (H = 0, &rho; = 50, k = 2)</div>
+            <div class="font-mono-num text-base font-bold text-indigo-700 mt-1">23.87% &rarr; ~10<sup>&minus;14</sup>%</div>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="abl1Body">
+              Standard WTDP retains 23.87% first-order mismatch error, whereas P-WTDP eliminates affine error to machine precision (Theorem 5).
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900" data-i18n="abl2Title">Pure Quadratic Ablation (g = 0, &rho; = 50, k = 2)</div>
+            <div class="font-mono-num text-base font-bold text-teal-700 mt-1">33.44% &rarr; 23.27%</div>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="abl2Body">
+              Even without linear terms, mass-weighted predecessor averaging reduces curvature extrapolation error under severe client imbalance.
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900" data-i18n="abl3Title">Query Optimality &amp; Streaming Space (Prop. 3)</div>
+            <div class="font-mono-num text-base font-bold text-amber-700 mt-1">O(n<sup>k</sup>) / O(n)</div>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="abl3Body">
+              Evaluating fixed-cutoff WTDP requires at least &Sigma;<sub>r=1..k</sub> C(n, r) intermediate queries in the black-box model; streaming aggregation uses O(n) extra memory.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: METHOD COMPARISON (EXACT MR / MC / GTG / WT / WTDP / P-WTDP) -->
+    <!-- =================================================================== -->
+    <section id="panel-compare" class="tab-panel hidden space-y-5">
+
+      <!-- Section A: Conceptual Taxonomy Matrix -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900" data-i18n="cmpTaxTitle">Method Taxonomy: Exact MR vs. MC / TMC vs. GTG-Shapley vs. WTDP Family</h2>
+          <p class="text-xs text-slate-600 mt-0.5" data-i18n="cmpTaxDesc">
+            Conceptual comparison across sampling variance, within-round truncation criteria, efficiency conservation, and client data-size imbalance (theory &amp; empirical behavior only; no source code).
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColMethod">Method</th>
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColMech">Estimation Mechanism</th>
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColTrunc">Within-Round Truncation</th>
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColVar">Sampling Variance</th>
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColEff">Efficiency Σφ_i = v_N − v_0</th>
+                <th class="py-2.5 px-3 font-semibold" data-i18n="cmpColImb">Size Imbalance (ρ ≫ 1)</th>
+              </tr>
+            </thead>
+            <tbody id="cmp-tax-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section B: Live Interactive Stochastic vs. Deterministic Lab -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900" data-i18n="cmpLabTitle">Interactive Stochastic vs. Deterministic Lab (6-Client FL Game)</h2>
+            <p class="text-xs text-slate-600 mt-0.5" data-i18n="cmpLabDesc">
+              Compare Exact MR, MC Sampling, GTG-style Truncated MC, Original WTDP (k=2), and P-WTDP (k=2) live. Click "Re-sample Seed" to watch MC/GTG fluctuate while WTDP &amp; P-WTDP remain strictly deterministic.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+              <button id="cmp-rho-1" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900" data-i18n="cmpRho1">ρ = 1 (Balanced)</button>
+              <button id="cmp-rho-10" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900" data-i18n="cmpRho10">ρ = 10</button>
+              <button id="cmp-rho-50" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm" data-i18n="cmpRho50">ρ = 50 (Skewed)</button>
+            </div>
+            <button id="cmp-resample" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm" data-i18n="cmpResampleBtn">Re-sample Seed</button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-4">
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span data-i18n="cmpSliderM">MC / GTG Permutation Samples (M)</span>
+              <span id="cmp-val-m" class="font-mono-num font-bold text-indigo-700">25</span>
+            </div>
+            <input id="cmp-slider-m" type="range" min="10" max="200" step="5" value="25" class="w-full accent-indigo-600" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span data-i18n="cmpSliderEps">GTG / TMC Truncation Threshold (ε)</span>
+              <span id="cmp-val-eps" class="font-mono-num font-bold text-rose-700">0.10</span>
+            </div>
+            <input id="cmp-slider-eps" type="range" min="0" max="0.25" step="0.01" value="0.10" class="w-full accent-rose-600" />
+          </div>
+        </div>
+
+        <!-- Live KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-semibold text-slate-600" data-i18n="cmpKpiMc">MC Sampling Rel. L1 Error</div>
+            <div id="cmp-kpi-mc-val" class="font-mono-num text-lg font-bold text-amber-700 mt-1">--</div>
+            <div id="cmp-kpi-mc-sub" class="text-[11px] text-slate-500 mt-0.5">--</div>
+          </div>
+          <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-3">
+            <div class="text-[11px] font-semibold text-rose-700" data-i18n="cmpKpiGtg">GTG-Style Truncated L1 Error</div>
+            <div id="cmp-kpi-gtg-val" class="font-mono-num text-lg font-bold text-rose-700 mt-1">--</div>
+            <div id="cmp-kpi-gtg-sub" class="text-[11px] text-rose-600 mt-0.5">--</div>
+          </div>
+          <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3">
+            <div class="text-[11px] font-semibold text-indigo-700" data-i18n="cmpKpiWtdp">Original WTDP (k=2) L1 Error</div>
+            <div id="cmp-kpi-wtdp-val" class="font-mono-num text-lg font-bold text-indigo-700 mt-1">--</div>
+            <div id="cmp-kpi-wtdp-sub" class="text-[11px] text-indigo-600 mt-0.5">--</div>
+          </div>
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+            <div class="text-[11px] font-semibold text-emerald-700" data-i18n="cmpKpiPwtdp">Size-Weighted P-WTDP (k=2)</div>
+            <div id="cmp-kpi-pwtdp-val" class="font-mono-num text-lg font-bold text-emerald-700 mt-1">--</div>
+            <div id="cmp-kpi-pwtdp-sub" class="text-[11px] text-emerald-600 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Two Side-by-Side Live Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="border border-slate-200 rounded-xl p-4">
+            <h3 class="text-xs font-bold text-slate-900" data-i18n="cmpChartAttrTitle">Client Shapley Values: Exact MR vs. Approximations</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5 mb-3" data-i18n="cmpChartAttrSub">Watch GTG-style tail truncation underestimate marginals while MC fluctuates across seeds and P-WTDP tracks Exact MR even at ρ = 50.</p>
+            <div class="relative h-72">
+              <canvas id="chart-cmp-attr"></canvas>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4">
+            <h3 class="text-xs font-bold text-slate-900" data-i18n="cmpChartEffTitle">Efficiency Conservation (% of v_N − v_0) &amp; Relative L1 Error (%)</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5 mb-3" data-i18n="cmpChartEffSub">Unrescaled within-round truncation in GTG/TMC leaks total value (Σφ_i &lt; v_N − v_0), whereas WTDP &amp; P-WTDP conserve 100.0% identically.</p>
+            <div class="relative h-72">
+              <canvas id="chart-cmp-eff"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: Published IEEE TBD 2024 Benchmarks -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900" data-i18n="cmpBenchTitle">Published IEEE TBD 2024 Benchmarks: GTG-S vs. WT-S vs. WTDP-S</h2>
+            <p class="text-xs text-slate-600 mt-0.5" data-i18n="cmpBenchDesc">
+              Verbatim published metrics from Yang et al. (IEEE Trans. Big Data, vol. 10, no. 6, pp. 1028-1037, 2024) on 10-client MNIST and 3-company household natural gas safety inspection (YOLOv4-tiny).
+            </p>
+          </div>
+          <div class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 text-xs">
+            <button id="cmp-bench-cost" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm" data-i18n="cmpBenchTabCost">MNIST: Same Cost (Table 2)</button>
+            <button id="cmp-bench-acc" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900" data-i18n="cmpBenchTabAcc">MNIST: Same Accuracy (Table 3)</button>
+            <button id="cmp-bench-gas" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900" data-i18n="cmpBenchTabGas">Gas Safety YOLOv4-tiny (Sec. 5.2)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <div class="lg:col-span-2 border border-slate-200 rounded-xl p-4">
+            <div class="relative h-72">
+              <canvas id="chart-cmp-bench"></canvas>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div class="text-xs font-bold text-slate-900" id="cmp-bench-note-title">--</div>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" id="cmp-bench-note-body">--</p>
+            </div>
+            <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-xs text-slate-700 leading-relaxed">
+              <div class="font-bold text-indigo-900 mb-1" data-i18n="cmpBenchTakeawayTitle">Why WTDP-S Outperforms GTG-S</div>
+              <p data-i18n="cmpBenchTakeawayBody">
+                GTG-Shapley combines Monte Carlo permutation variance with unweighted truncation that ignores U-shaped Shapley weights. WT-Shapley adds weighted truncation but retains MC variance. WTDP-Shapley replaces MC with deterministic predecessor averaging—cutting MNIST-IID cost from 921 to 54 sub-models (17.1×) and gas-inspection V1 error from 2.66% to 0.096%.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-200 mt-8 text-xs text-slate-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+    <div data-i18n="footerLeft">
+      Theoretical &amp; Visual Companion to "Why Predecessor Averaging Works: Fixed-Point Structure, Harmonic-Number Collapse, and Size-Weighted Extensions of WTDP-Shapley" &middot; Chengyi Yang.
+    </div>
+    <div data-i18n="footerRight">
+      Theory &amp; visualization only (no algorithm source code included).
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (Default: English 'en', Toggleable: Chinese 'zh')
+    // =========================================================================
+    const I18N = {
+      en: {
+        docTitle: "WTDP-Shapley Theory & Visual Explorer",
+        headerBadge: "Theoretical Analysis & Visual Companion",
+        headerTitle: "Why Predecessor Averaging Works: WTDP-Shapley Theory Explorer",
+        headerSubtitle: "Chengyi Yang (Digital Research Institute, ENN Group) · Fixed-Point Structure, Harmonic-Number Collapse & Size-Weighted Extensions",
+        tab1: "1. Fixed Point & Lattice",
+        tab2: "2. Harmonic Collapse & Reopening",
+        tab3: "3. Real MNIST Replay",
+        tab4: "4. P-WTDP & Scaling",
+        pillar1Tag: "Theorem 1 & Prop. 1",
+        pillar1Title: "Affine Fixed Point & Shift Cancellation",
+        pillar1Body: "Equal-weight affine FedAvg utilities are pointwise fixed points of predecessor averaging for |C| ≥ 2. Under fixed cutoff k with exact endpoints, internal layer shifts g(|C|) cancel identically.",
+        pillar2Tag: "Theorem 2 & Remark 2",
+        pillar2Title: "Harmonic Collapse & Housman Uniqueness",
+        pillar2Body: "Surrogate contrast scales exactly as (k/r)D_k(i). Within Housman's stratified linear family, unit lower weights plus affine exactness uniquely force b_k = k(H_{n-1} − H_{k-1}).",
+        pillar3Tag: "Corollary 1 & Theorem 4",
+        pillar3Title: "Quadratic Bias & Adaptive Residual",
+        pillar3Body: "Exact centered-quadratic extrapolation bias scales as O(LΔ²_max log(n/k)/(nk)) (tight as n/k → ∞). Adaptive surrogates decompose via local DP innovations E(C) with a sufficient stopping certificate.",
+        pillar4Tag: "Theorem 5 & Prop. 2",
+        pillar4Title: "Unique Size-Weighted P-WTDP",
+        pillar4Body: "Predecessor-mass weighting is the unique linear rule preserving arbitrary-weight affine FedAvg (T_p = M⁻¹TM), cutting synthetic 50× imbalance error by 2.18× across 500 paired seeds (482/500 wins).",
+        latTitle: "Interactive 4-Client Boolean Lattice: Fixed Points & Local Innovations",
+        latDesc: "Click any coalition C on the Hasse diagram to inspect its exact utility V(C), surrogate V_hat(C), and local DP innovation E(C) = V_hat(C) − T V_hat(C).",
+        latRegimeLabel: "Utility Regime:",
+        optAffineEq: "Equal-Weight Affine FedAvg",
+        optAffineShift: "Affine + Layer Shift g(|C|)",
+        optAffineUnbal: "Unequal Sizes (p = [1, 2, 4, 8])",
+        optQuadratic: "Equal-Weight Quadratic Curvature",
+        latOpLabel: "Operator:",
+        optWtdp: "Standard WTDP (Unweighted)",
+        optPwtdp: "P-WTDP (Mass-Weighted)",
+        latKLabel: "Cutoff k:",
+        legExact: "Exact endpoint / evaluated (r ≤ k)",
+        legImputed: "Imputed via predecessor average (k < r < n)",
+        legSelected: "Selected node",
+        inspectorTitle: "Coalition Inspector",
+        inspCoalition: "Coalition C",
+        inspSize: "Size |C| / Mass p(C)",
+        inspTrue: "Exact V(C)",
+        inspSurr: "Surrogate V_hat(C)",
+        inspDiff: "Pointwise Error V_hat(C) − V(C)",
+        inspInnov: "Local Innovation E(C)",
+        allocTitle: "Shapley Allocation Audit",
+        effLabel: "Efficiency Σφ_hat_i vs. v_N − v_0",
+        badgeExact: "Exact",
+        badgeImputed: "Imputed",
+        inspNoteImputed: "Imputed directly from its (r−1)-element predecessors, so its local DP innovation is E(C) = 0 identically.",
+        inspNoteEndpoint: "Boundary coalition kept exact to guarantee efficiency conservation Σφ_hat_i = v_N − v_0.",
+        inspNoteEval: "Evaluated directly (r ≤ k). On equal-weight affine fixed points, E(C) = 0 for |C| ≥ 2 while singletons carry E({i}) = u_i.",
+        harmTitle: "Harmonic-Number Collapse, Housman Uniqueness & U-Shaped Layer Reopening",
+        harmDesc: "Explore how WTDP's cutoff layer k absorbs all truncated layers r > k into b_k = k(H_{n-1} − H_{k-1}), and why the U-shaped predecessor weight w_{r-1} reopens high-cardinality layers in adaptive truncation.",
+        sliderN: "Clients n",
+        sliderK: "Cutoff k",
+        kpiBk: "Cutoff Weight b_k = k(H_{n-1} − H_{k-1})",
+        kpiBkSub: "vs. Reduced Shapley b_k = 1.0000",
+        kpiCalls: "Fixed-k Queries (incl. v_0, v_N)",
+        kpiQuad: "Quadratic Bias Factor S(n, k)",
+        kpiWmin: "Endpoint / Mid-Layer Weight Ratio",
+        kpiWminSub: "U-shape drives high-layer reopening",
+        chartReopenTitle: "A. Triggering Weight w_{r-1} & Adaptive Layer Reopening",
+        chartReopenSub: "Evaluated layer r is gated by w_{r-1} = [n C(n−1, r−1)]⁻¹. At n=10, MNIST-NonIID adaptive counts overlay the U-curve.",
+        chartBkTitle: "B. Cutoff Layer Multiplier b_k vs. Reduced Shapley (b_k = 1)",
+        chartBkSub: "Within Housman's stratified family, preserving unit lower weights + affine exactness uniquely determines b_k.",
+        certHeading: "Sufficient Stopping Certificate for Safe Adaptive Folding (Eq. 18)",
+        certNote: "Because pure averaging never increases the maximum deviation from v_N, satisfying this inequality at layer k guarantees no higher layer r > k can reopen under the standard adaptive SV_GW rule. Once triggered, remaining layers fold identically via Theorem 4 using stored V_hat without re-querying imputed coalitions. This certificate is sufficient rather than necessary.",
+        mnistTitle: "Verified Round-0 MNIST Replay (n = 10): Same-Budget Baseline & Direction Reversal",
+        mnistDesc: "Replayed directly on saved Round-0 utility tables from Yang et al. (IEEE TBD 2024), validated against historical SV_G and SV_GW records (max discrepancy ≤ 2.78×10⁻¹⁷).",
+        mnistVerifiedBadge: "Verified against SV_G & SV_GW (≤ 2.78e-17)",
+        mnistChartATitle: "A. Relative L₂ Error (%) vs. Evaluations (Log Scale)",
+        mnistChartASub: "Comparing Fixed-k Harmonic Collapse, Same-Budget Reduced Shapley (k=2, 57 calls), Adaptive WTDP-S, and Equal Baselines.",
+        mnistChartBTitle: "B. Layer Contrast Vector Alignment cos(D_r, (2/r)D_2)",
+        mnistChartBSub: "IID stays positively aligned (≥ 0.818), while Non-IID label skew reverses direction (cos → −0.762).",
+        diagTitle: "Exact Post-Hoc ℓ₂ Diagnostic: Fixed-k=2 WTDP vs. Same-Budget Reduced Shapley (57 Calls)",
+        diagBadge: "Post-hoc diagnostic (requires true R)",
+        diagExplain: "For n > 3 and x ≠ 0, fixed-cutoff WTDP at k = 2 has strictly smaller ℓ₂ error (and relative / centered relative L₂ error) than Reduced Shapley if and only if ⟨R, x⟩ / ‖x‖₂² > a / 2. This is a post-hoc diagnostic rather than an online selection rule at 57 calls, and does not govern rank inversions.",
+        diagThresh: "Exact Threshold a / 2 (n = 10)",
+        diagThreshSub: "WTDP wins ℓ₂ iff ratio > 1.329",
+        diagIidSub: "WTDP 0.267% (3 inv) vs. Reduced 0.964% (9 inv)",
+        diagNiidSub: "Reduced 8.344% (7 inv) vs. WTDP 19.926% (7 inv)",
+        tab1Heading: "Table 1: Verified Round-0 MNIST Replay & High-Layer Ablations",
+        filterBoth: "Both",
+        colMethod: "Method",
+        colCalls: "Calls",
+        pwTitle: "Size-Weighted P-WTDP under Imbalance & Asymptotic Aggregation Scaling",
+        pwDesc: "Comparing standard unweighted WTDP against unique mass-weighted P-WTDP across data-size imbalance ratios ρ = p_max/p_min, plus exponential O(n·2ⁿ) vs. polynomial O(n^k) aggregation scaling.",
+        mode500: "500-Seed Confirmation (k=2)",
+        mode5: "5-Seed Benchmark (k=1,2,3)",
+        pwChartATitle500: "A. Synthetic Non-IID Quadratic FL: 500-Seed Paired Confirmation (k = 2)",
+        pwChartASub500: "Seeds 1001–1500 (n=10, d=20). At ρ=50, P-WTDP achieves 2.18× mean-error reduction (482/500 paired wins; 95% CI [2.085, 2.274]).",
+        pwChartATitle5: "A. Synthetic Non-IID Quadratic FL: 5-Seed Benchmark (k = 1, 2, 3)",
+        pwChartASub5: "Seeds 101–105 (n=10, d=20). At ρ=50, k=2, mean-error ratio reaches 3.14× (24.88% ± 3.63% vs. 7.92% ± 4.73%).",
+        pwChartBTitle: "B. Pure Python Aggregation Overhead: O(n·2ⁿ) vs. O(n²)",
+        pwChartBSub: "5-trial median excluding model evaluation and input prep (Intel Xeon Platinum 8481C, Python 3.11.2): 31,168× faster at n=18; 0.133 ms at n=50.",
+        abl1Title: "Pure Affine Ablation (H = 0, ρ = 50, k = 2)",
+        abl1Body: "Standard WTDP retains 23.87% first-order mismatch error, whereas P-WTDP eliminates affine error to machine precision (Theorem 5).",
+        abl2Title: "Pure Quadratic Ablation (g = 0, ρ = 50, k = 2)",
+        abl2Body: "Even without linear terms, mass-weighted predecessor averaging reduces curvature extrapolation error under severe client imbalance.",
+        abl3Title: "Query Optimality & Streaming Space (Prop. 3)",
+        abl3Body: "Evaluating fixed-cutoff WTDP requires at least Σ_{r=1..k} C(n, r) intermediate queries in the black-box model; streaming aggregation uses O(n) extra memory.",
+        footerLeft: "Theoretical & Visual Companion to \"Why Predecessor Averaging Works: Fixed-Point Structure, Harmonic-Number Collapse, and Size-Weighted Extensions of WTDP-Shapley\" · Chengyi Yang.",
+        footerRight: "Theory & visualization only (no algorithm source code included).",
+        lblTriggerW: "Triggering weight w_{r-1}",
+        lblAdaptiveEvals: "MNIST-NonIID adaptive evals (layer r)",
+        lblLayerX: "Evaluated Coalition Layer r = |C|",
+        lblBkSeries: "WTDP Harmonic b_k = k(H_{n-1}−H_{k-1})",
+        lblRedSeries: "Reduced Shapley (b_k = 1)",
+        lblCutoffX: "Cutoff Layer k",
+        lblEvalX: "Sub-model Evaluations (incl. v_0, v_N)",
+        lblRelL2Y: "Relative L₂ Error (%)",
+        lblCosY: "Cosine Similarity cos(D_r, (2/r)D_2)",
+        lblRhoX: "Client Data-Size Imbalance Ratio ρ = p_max / p_min",
+        lblClientsX: "Number of FL Clients n",
+        lblTimeY: "Pure Python Aggregation Time (ms)",
+        lblFullDP: "Full 2ⁿ DP Loop O(n·2ⁿ)",
+        lblAlg1: "Harmonic Collapse O(n²) (k=2)",
+        lblExactShort: "Exact",
+        lblSurrShort: "Surrogate",
+        lblClient: "Client",
+        tab5: "5. Methods: MC / GTG / WTDP",
+        cmpTaxTitle: "Method Taxonomy: Exact MR vs. MC / TMC vs. GTG-Shapley vs. WTDP Family",
+        cmpTaxDesc: "Conceptual comparison across sampling variance, within-round truncation criteria, efficiency conservation, and client data-size imbalance (theory & empirical behavior only; no source code).",
+        cmpColMethod: "Method",
+        cmpColMech: "Estimation Mechanism",
+        cmpColTrunc: "Within-Round Truncation",
+        cmpColVar: "Sampling Variance",
+        cmpColEff: "Efficiency Σφ_i = v_N − v_0",
+        cmpColImb: "Size Imbalance (ρ ≫ 1)",
+        cmpLabTitle: "Interactive Stochastic vs. Deterministic Lab (6-Client FL Game)",
+        cmpLabDesc: "Compare Exact MR, MC Sampling, GTG-style Truncated MC, Original WTDP (k=2), and P-WTDP (k=2) live. Click \"Re-sample Seed\" to watch MC/GTG fluctuate while WTDP & P-WTDP remain strictly deterministic.",
+        cmpRho1: "ρ = 1 (Balanced)",
+        cmpRho10: "ρ = 10",
+        cmpRho50: "ρ = 50 (Skewed)",
+        cmpResampleBtn: "Re-sample Seed",
+        cmpSliderM: "MC / GTG Permutation Samples (M)",
+        cmpSliderEps: "GTG / TMC Truncation Threshold (ε)",
+        cmpKpiMc: "MC Sampling Rel. L1 Error",
+        cmpKpiGtg: "GTG-Style Truncated L1 Error",
+        cmpKpiWtdp: "Original WTDP (k=2) L1 Error",
+        cmpKpiPwtdp: "Size-Weighted P-WTDP (k=2)",
+        cmpChartAttrTitle: "Client Shapley Values: Exact MR vs. Approximations",
+        cmpChartAttrSub: "Watch GTG-style tail truncation underestimate marginals while MC fluctuates across seeds and P-WTDP tracks Exact MR even at ρ = 50.",
+        cmpChartEffTitle: "Efficiency Conservation (% of v_N − v_0) & Relative L1 Error (%)",
+        cmpChartEffSub: "Unrescaled within-round truncation in GTG/TMC leaks total value (Σφ_i < v_N − v_0), whereas WTDP & P-WTDP conserve 100.0% identically.",
+        cmpBenchTitle: "Published IEEE TBD 2024 Benchmarks: GTG-S vs. WT-S vs. WTDP-S",
+        cmpBenchDesc: "Verbatim published metrics from Yang et al. (IEEE Trans. Big Data, vol. 10, no. 6, pp. 1028-1037, 2024) on 10-client MNIST and 3-company household natural gas safety inspection (YOLOv4-tiny).",
+        cmpBenchTabCost: "MNIST: Same Cost (Table 2)",
+        cmpBenchTabAcc: "MNIST: Same Accuracy (Table 3)",
+        cmpBenchTabGas: "Gas Safety YOLOv4-tiny (Sec. 5.2)",
+        cmpBenchTakeawayTitle: "Why WTDP-S Outperforms GTG-S",
+        cmpBenchTakeawayBody: "GTG-Shapley combines Monte Carlo permutation variance with unweighted truncation that ignores U-shaped Shapley weights. WT-Shapley adds weighted truncation but retains MC variance. WTDP-Shapley replaces MC with deterministic predecessor averaging—cutting MNIST-IID cost from 921 to 54 sub-models (17.1×) and gas-inspection V1 error from 2.66% to 0.096%.",
+        cmpSeedLbl: "Seed #",
+        cmpLeakLbl: "Efficiency conserved: ",
+        cmpZeroVar: "Deterministic (0 variance) · 100% conserved",
+        cmpExactLbl: "Exact MR",
+        cmpMcLbl: "MC Sampling",
+        cmpGtgLbl: "GTG-Style (TMC)",
+        cmpWtdpLbl: "Original WTDP (k=2)",
+        cmpPwtdpLbl: "P-WTDP (k=2)",
+        cmpAxisPhi: "Shapley Attribution φ_i",
+        cmpAxisPct: "Percentage (%)",
+        cmpLegEff: "Efficiency Conserved (%)",
+        cmpLegErr: "Relative L1 Error (%)",
+        cmpBenchCostTitle: "Table 2 — Comparable Computation Cost (10-Client MNIST)",
+        cmpBenchCostBody: "At ~186–197 sub-models on MNIST-IID, WTDP-S achieves 0.128% error vs. 0.555% for GTG-S (4.3× lower) and 0.661% for WT-S. On MNIST-NonIID (~140–157 sub-models), unweighted GTG-S degrades to 40.5% error, while weighted WT-S (5.99%) and WTDP-S (6.27%) stay ~6.5× more accurate.",
+        cmpBenchAccTitle: "Table 3 — Comparable Accuracy (Sub-model Evaluations Needed)",
+        cmpBenchAccBody: "To reach ~0.23–0.28% error on MNIST-IID, WTDP-S needs only 54 sub-model evaluations (0.227% error) versus 677 for WT-S (0.271%) and 921 for GTG-S (0.275%)—a 17.1× speedup over GTG-S. On MNIST-NonIID (~5.8–6.0% error), WTDP-S uses 251 calls (5.78%) vs. 1,017 for GTG-S (5.84%).",
+        cmpBenchGasTitle: "Section 5.2 — Real-World Household Gas Safety Inspection (YOLOv4-tiny)",
+        cmpBenchGasBody: "Across 3 city-gas companies (C1/C2/C3 with 50/200/500 hazardous photos out of 1,000 each): on V1 (480/600 hazardous) at 49 sub-models, WTDP-S achieves 0.0960% error vs. 2.66% for GTG-S (27.7× lower) and 2.38% for WT-S. On V2 (210/600 hazardous) at 43 sub-models, WTDP-S reaches 0.0529% vs. 0.826% for GTG-S (15.6× lower).",
+        cmpBenchAxisErr: "Approximation Error Rate (%)",
+        cmpBenchAxisCalls: "Sub-model Evaluations Required"
+      },
+      zh: {
+        docTitle: "WTDP-Shapley 理论分析与交互可视化实验室",
+        headerBadge: "理论分析与可视化配套页面",
+        headerTitle: "前驱平均为何有效：WTDP-Shapley 理论与可视化交互实验室",
+        headerSubtitle: "杨成义（新奥集团数字研究院）· 不动点结构、调和数塌缩与规模加权扩展",
+        tab1: "1. 不动点与布尔格",
+        tab2: "2. 调和塌缩与高层重开",
+        tab3: "3. 真实 MNIST 回放",
+        tab4: "4. P-WTDP 与复杂度",
+        pillar1Tag: "定理 1 与命题 1",
+        pillar1Title: "仿射不动点与层偏移抵消",
+        pillar1Body: "等权仿射 FedAvg 效用在 |C| ≥ 2 上是前驱平均的逐点不动点；在固定截断 k 且保留精确端点时，任意仅依赖联盟规模的内部层偏移 g(|C|) 在 Shapley 聚合中恒等抵消。",
+        pillar2Tag: "定理 2 与注记 2",
+        pillar2Title: "调和数塌缩与 Housman 唯一性",
+        pillar2Body: "代理层对比精确按 (k/r)D_k(i) 缩放。在 Housman 分层线性族中，保持低层单位权并要求等权仿射精确，唯一确定末层权重 b_k = k(H_{n-1} − H_{k-1})。",
+        pillar3Tag: "推论 1 与定理 4",
+        pillar3Title: "二次外推偏差与自适应残差",
+        pillar3Body: "精确中心化二次外推偏差按 O(LΔ²_max log(n/k)/(nk)) 缩放（n/k → ∞ 时紧致）。自适应代理可由局部 DP 创新量 E(C) 精确展开，并给出安全折叠充分停止证书。",
+        pillar4Tag: "定理 5 与命题 2",
+        pillar4Title: "唯一规模加权规则 P-WTDP",
+        pillar4Body: "前驱质量加权是唯一保持任意权重仿射 FedAvg 的线性前驱规则（T_p = M⁻¹TM）；在 50× 规模不平衡下，500 种子配对验证误差降低 2.18×（482/500 胜出）。",
+        latTitle: "4 参与方布尔格实时演示：不动点、层偏移抵消与局部创新量",
+        latDesc: "点击 Hasse 图中的任意联盟 C，实时查看其精确效用 V(C)、代理效用 V_hat(C) 以及局部 DP 创新量 E(C) = V_hat(C) − T V_hat(C)。",
+        latRegimeLabel: "效用场景：",
+        optAffineEq: "等权仿射 FedAvg",
+        optAffineShift: "仿射 + 规模偏移 g(|C|)",
+        optAffineUnbal: "不等规模 (p = [1, 2, 4, 8])",
+        optQuadratic: "等权二次曲率模型",
+        latOpLabel: "递推算子：",
+        optWtdp: "标准 WTDP（无权平均）",
+        optPwtdp: "P-WTDP（前驱质量加权）",
+        latKLabel: "截断层 k：",
+        legExact: "精确端点 / 实测层 (r ≤ k)",
+        legImputed: "前驱平均插补层 (k < r < n)",
+        legSelected: "当前选中节点",
+        inspectorTitle: "联盟节点检验器",
+        inspCoalition: "联盟 C",
+        inspSize: "规模 |C| / 总质量 p(C)",
+        inspTrue: "精确效用 V(C)",
+        inspSurr: "代理效用 V_hat(C)",
+        inspDiff: "逐点误差 V_hat(C) − V(C)",
+        inspInnov: "局部创新量 E(C)",
+        allocTitle: "Shapley 分配结果核验",
+        effLabel: "效率公理 Σφ_hat_i 对比 v_N − v_0",
+        badgeExact: "精确计算",
+        badgeImputed: "前驱插补",
+        inspNoteImputed: "该节点由 (r−1) 元前驱直接平均插补得到，因此局部 DP 创新量 E(C) = 0 恒成立。",
+        inspNoteEndpoint: "边界联盟始终保持精确，确保效率公理 Σφ_hat_i = v_N − v_0 严格守恒。",
+        inspNoteEval: "该节点位于实测层 (r ≤ k)。在等权仿射不动点上，|C| ≥ 2 满足 E(C) = 0，单点满足 E({i}) = u_i。",
+        harmTitle: "调和数塌缩、Housman 唯一性与 U 型权重高层重开",
+        harmDesc: "动态调节参与方数 n 与截断层 k，观察末层权重 b_k = k(H_{n-1} − H_{k-1}) 如何吸收全部被截断层，以及 U 型触发权重 w_{r-1} 为何会导致自适应算法跳过中层后重开高层。",
+        sliderN: "参与方数 n",
+        sliderK: "截断层 k",
+        kpiBk: "末层折叠权重 b_k = k(H_{n-1} − H_{k-1})",
+        kpiBkSub: "对比 Reduced Shapley (b_k = 1.0000)",
+        kpiCalls: "固定 k 总查询数（含 v_0, v_N）",
+        kpiQuad: "二次外推误差系数 S(n, k)",
+        kpiWmin: "端点 / 中层权重比值",
+        kpiWminSub: "U 型反弹导致自适应高层重开",
+        chartReopenTitle: "图 A：触发权重 w_{r-1} 与自适应高层重开",
+        chartReopenSub: "评估第 r 层由前驱权重 w_{r-1} = [n C(n−1, r−1)]⁻¹ 门控。n=10 时叠加 MNIST-NonIID 真实自适应评估数。",
+        chartBkTitle: "图 B：WTDP 末层调和权重 b_k 对比 Reduced Shapley (b_k = 1)",
+        chartBkSub: "在 Housman 分层线性族内，低层单位权 + 等权仿射精确唯一锁定该系数。",
+        certHeading: "安全自适应折叠的充分停止证书（式 18）",
+        certNote: "由于纯前驱平均不会放大与 v_N 的最大偏差，在层 k 满足该不等式即可保证标准自适应 SV_GW 规则下所有更高层 r > k 永不重开；触发后可直接复用已存 V_hat 按定理 4 折叠。该条件为充分而非必要条件。",
+        mnistTitle: "真实 Round-0 MNIST 回放（n = 10）：同预算基线与方向反转",
+        mnistDesc: "直接基于原论文（IEEE TBD 2024）保存的 Round-0 真值效用表回放，与历史 SV_G、SV_GW 记录逐项对齐（最大分量差 ≤ 2.78×10⁻¹⁷）。",
+        mnistVerifiedBadge: "已与历史 SV_G / SV_GW 核验（≤ 2.78e-17）",
+        mnistChartATitle: "图 A：相对 L₂ 误差（%）随评估次数变化（对数纵轴）",
+        mnistChartASub: "对比固定 k 调和塌缩、同预算 Reduced Shapley（k=2，57 次）、自适应 WTDP-S 与均分基线。",
+        mnistChartBTitle: "图 B：真实层对比 D_r 与 k=2 代理的向量余弦相似度",
+        mnistChartBSub: "MNIST-IID 保持正向对齐（≥ 0.818），而 Non-IID 标签偏斜在高层发生剧烈方向反转（cos → −0.762）。",
+        diagTitle: "精确事后 ℓ₂ 诊断判据：固定 k=2 WTDP 对比同预算 Reduced Shapley（57 次查询）",
+        diagBadge: "事后诊断（依赖真实高层对比 R）",
+        diagExplain: "当 n > 3 且 x ≠ 0 时，固定 k=2 的 WTDP 具有严格更小的 ℓ₂ 误差（及同分母下的相对 / 中心化相对 L₂ 误差）当且仅当 ⟨R, x⟩ / ‖x‖₂² > a / 2。该判据依赖真实高层对比，仅作事后机理诊断，不可作为 57 次查询时的在线选模规则，也不决定排序逆序数。",
+        diagThresh: "精确阈值 a / 2（n = 10）",
+        diagThreshSub: "比值 > 1.329 时 WTDP ℓ₂ 误差更小",
+        diagIidSub: "WTDP 0.267%（3 逆序）优于 Reduced 0.964%（9 逆序）",
+        diagNiidSub: "Reduced 8.344%（7 逆序）优于 WTDP 19.926%（7 逆序）",
+        tab1Heading: "表 1：已核验的 Round-0 MNIST 回放与高层消融结果",
+        filterBoth: "全部",
+        colMethod: "方法",
+        colCalls: "查询次数",
+        pwTitle: "数据规模不平衡下的 P-WTDP 优势与渐近聚合复杂度",
+        pwDesc: "在不同客户端数据量不平衡比 ρ = p_max/p_min 下对比标准 WTDP 与唯一质量加权 P-WTDP，并展示 O(n·2ⁿ) 与 O(n^k) 的聚合复杂度差距。",
+        mode500: "500 种子配对验证 (k=2)",
+        mode5: "5 种子全截断基准 (k=1,2,3)",
+        pwChartATitle500: "图 A：合成 Non-IID 二次联邦学习：500 种子配对验证（k = 2）",
+        pwChartASub500: "种子 1001–1500（n=10, d=20）。在 ρ=50 下 P-WTDP 实现 2.18× 均值误差降幅（482/500 对更优；95% 区间 [2.085, 2.274]）。",
+        pwChartATitle5: "图 A：合成 Non-IID 二次联邦学习：5 种子基准（k = 1, 2, 3）",
+        pwChartASub5: "种子 101–105（n=10, d=20）。在 ρ=50, k=2 下均值误差比达 3.14×（24.88% ± 3.63% vs. 7.92% ± 4.73%）。",
+        pwChartBTitle: "图 B：纯 Python 聚合开销对比：O(n·2ⁿ) vs. O(n²)",
+        pwChartBSub: "5 轮中位数（不含模型评估与输入构造；Intel Xeon Platinum 8481C，Python 3.11.2）：n=18 提速 31,168×，n=50 仅 0.133 ms。",
+        abl1Title: "纯仿射消融（H = 0, ρ = 50, k = 2）",
+        abl1Body: "标准 WTDP 残留 23.87% 一阶失配误差，而 P-WTDP 将仿射误差降至机器零（定理 5）。",
+        abl2Title: "纯二次消融（g = 0, ρ = 50, k = 2）",
+        abl2Body: "即使去掉线性项，前驱质量加权在严重规模不平衡下仍显著降低二次曲率外推误差。",
+        abl3Title: "黑盒查询最优性与流式空间（命题 3）",
+        abl3Body: "无约束黑盒效用下精确计算固定 k 代理至少需 Σ_{r=1..k} C(n, r) 次中间查询；流式聚合仅需 O(n) 额外空间。",
+        footerLeft: "论文《Why Predecessor Averaging Works: Fixed-Point Structure, Harmonic-Number Collapse, and Size-Weighted Extensions of WTDP-Shapley》理论分析与交互可视化配套页面 · 杨成义。",
+        footerRight: "仅包含理论分析与交互可视化展示（不含算法源码）。",
+        lblTriggerW: "触发前驱权重 w_{r-1}",
+        lblAdaptiveEvals: "MNIST-NonIID 第 r 层自适应评估数",
+        lblLayerX: "被评估联盟层 r = |C|",
+        lblBkSeries: "WTDP 调和权重 b_k = k(H_{n-1}−H_{k-1})",
+        lblRedSeries: "Reduced Shapley (b_k = 1)",
+        lblCutoffX: "截断层 k",
+        lblEvalX: "子模型评估次数（含 v_0, v_N）",
+        lblRelL2Y: "相对 L₂ 误差（%）",
+        lblCosY: "余弦相似度 cos(D_r, (2/r)D_2)",
+        lblRhoX: "客户端数据量不平衡比 ρ = p_max / p_min",
+        lblClientsX: "联邦参与方数量 n",
+        lblTimeY: "纯 Python 聚合耗时（ms）",
+        lblFullDP: "完整 2ⁿ 布尔格 DP O(n·2ⁿ)",
+        lblAlg1: "调和塌缩捷径 O(n²) (k=2)",
+        lblExactShort: "真值",
+        lblSurrShort: "代理",
+        lblClient: "客户",
+        tab5: "5. 算法对比：MC / GTG / WTDP",
+        cmpTaxTitle: "算法机制全景对比：精确 MR vs. MC / TMC vs. GTG-Shapley vs. WTDP 家族",
+        cmpTaxDesc: "从抽样方差、轮内截断准则、效率公理守恒与参与方数据规模不均衡鲁棒性四个维度进行理论与实验机制对比（仅含理论分析与可视化，不含算法源码）。",
+        cmpColMethod: "算法 / 方法",
+        cmpColMech: "估计机制",
+        cmpColTrunc: "轮内截断准则",
+        cmpColVar: "随机抽样方差",
+        cmpColEff: "效率公理 Σφ_i = v_N − v_0",
+        cmpColImb: "规模不均衡 (ρ ≫ 1)",
+        cmpLabTitle: "随机抽样 vs. 确定性前驱平均交互对比实验（6 参与方联邦博弈）",
+        cmpLabDesc: "在同一 6 参与方联邦博弈上实时对比精确 MR、MC 抽样、GTG 风格截断 MC、原 WTDP (k=2) 与规模加权 P-WTDP (k=2)。点击“重新抽样”可直观观察 MC/GTG 的随机抖动与 WTDP/P-WTDP 的零方差稳定性。",
+        cmpRho1: "ρ = 1（均衡）",
+        cmpRho10: "ρ = 10（偏斜）",
+        cmpRho50: "ρ = 50（极端偏斜）",
+        cmpResampleBtn: "重新抽样",
+        cmpSliderM: "MC / GTG 排列抽样次数 (M)",
+        cmpSliderEps: "GTG / TMC 轮内截断阈值 (ε)",
+        cmpKpiMc: "MC 抽样相对 L1 误差",
+        cmpKpiGtg: "GTG 风格截断 L1 误差",
+        cmpKpiWtdp: "原 WTDP (k=2) L1 误差",
+        cmpKpiPwtdp: "规模加权 P-WTDP (k=2)",
+        cmpChartAttrTitle: "各参与方 Shapley 归因对比：精确 MR vs. 近似方法",
+        cmpChartAttrSub: "直观对比 GTG 尾部截断导致的边际低估、MC 跨种子随机波动，以及 ρ = 50 时 P-WTDP 相比原 WTDP 对精确值的精准贴合。",
+        cmpChartEffTitle: "效率守恒率（占 v_N − v_0 百分比）与相对 L1 误差（%）",
+        cmpChartEffSub: "GTG/TMC 在轮内直接截断尾部边际贡献会导致总价值泄漏（Σφ_i < v_N − v_0），而 WTDP 与 P-WTDP 凭借代数恒等式严格守恒 100.0%。",
+        cmpBenchTitle: "已发表 IEEE TBD 2024 基准实验对比：GTG-S vs. WT-S vs. WTDP-S",
+        cmpBenchDesc: "严格采自已发表论文 Yang et al. (IEEE Trans. Big Data, 2024) 的 10 参与方 MNIST 与 3 家城燃企业户内燃气安全巡检（YOLOv4-tiny）实测对比数据。",
+        cmpBenchTabCost: "MNIST：同计算开销（表 2）",
+        cmpBenchTabAcc: "MNIST：同精度开销（表 3）",
+        cmpBenchTabGas: "燃气安全巡检 YOLOv4-tiny（第 5.2 节）",
+        cmpBenchTakeawayTitle: "为何 WTDP-S 显著优于 GTG-S",
+        cmpBenchTakeawayBody: "GTG-Shapley 同时承受蒙特卡洛抽样方差与无权截断（忽视 Shapley U 型权重）的双重误差；WT-Shapley 引入加权截断但仍存在随机方差；WTDP-Shapley 彻底摒弃随机抽样、采用确定性前驱平均，在 MNIST-IID 上将子模型评估从 921 次降至 54 次（17.1×），在燃气巡检 V1 上将误差从 2.66% 压低至 0.096%。",
+        cmpSeedLbl: "当前随机种子 #",
+        cmpLeakLbl: "效率守恒率：",
+        cmpZeroVar: "确定性（零方差）· 100% 效率守恒",
+        cmpExactLbl: "精确 MR",
+        cmpMcLbl: "MC 抽样",
+        cmpGtgLbl: "GTG 风格 (TMC)",
+        cmpWtdpLbl: "原 WTDP (k=2)",
+        cmpPwtdpLbl: "P-WTDP (k=2)",
+        cmpAxisPhi: "Shapley 归因值 φ_i",
+        cmpAxisPct: "百分比 (%)",
+        cmpLegEff: "效率守恒率 (%)",
+        cmpLegErr: "相对 L1 误差 (%)",
+        cmpBenchCostTitle: "表 2 — 同等计算开销下的误差率对比（10 参与方 MNIST）",
+        cmpBenchCostBody: "在 MNIST-IID 约 186–197 次子模型评估下，WTDP-S 误差仅 0.128%，较 GTG-S（0.555%）降低 4.3×、较 WT-S（0.661%）降低 5.2×。在 MNIST-NonIID（约 140–157 次评估）下，无权截断的 GTG-S 误差飙升至 40.5%，而加权的 WT-S（5.99%）与 WTDP-S（6.27%）稳定保持约 6.5× 更高精度。",
+        cmpBenchAccTitle: "表 3 — 同等精度所需的子模型评估次数对比（10 参与方 MNIST）",
+        cmpBenchAccBody: "在 MNIST-IID 达到 ~0.23–0.28% 误差时，WTDP-S 仅需 54 次子模型评估（误差 0.227%），而 WT-S 需 677 次（0.271%）、GTG-S 需 921 次（0.275%）——较 GTG-S 节省 17.1× 开销。在 MNIST-NonIID（~5.8–6.0% 误差）下，WTDP-S 仅需 251 次（5.78%）对比 GTG-S 的 1,017 次（5.84%）。",
+        cmpBenchGasTitle: "第 5.2 节 — 真实城燃户内安全巡检场景（YOLOv4-tiny）",
+        cmpBenchGasBody: "3 家城燃企业（C1/C2/C3 各自 1,000 张图片中含 50/200/500 张隐患图）：在 V1 验证集（480/600 隐患图，49 次子模型评估）下，WTDP-S 误差仅 0.0960%，较 GTG-S（2.66%）降低 27.7×、较 WT-S（2.38%）降低 24.8×；在 V2 验证集（43 次评估）下，WTDP-S 达 0.0529%，较 GTG-S（0.826%）降低 15.6×。",
+        cmpBenchAxisErr: "近似误差率 (%)",
+        cmpBenchAxisCalls: "所需子模型评估次数"
+      }
+    };
+
+    let currentLang = "en";
+    let selectedMask = 7; // {1, 2, 3}
+    let t1Filter = "both";
+    let pwMode = "500";
+    let cmpRho = 50;
+    let cmpSeed = 1;
+    let cmpBenchMode = "cost";
+    const charts = {};
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      document.title = t("docTitle");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[currentLang][key] !== undefined) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+      document.getElementById("lang-en").classList.toggle("active", currentLang === "en");
+      document.getElementById("lang-zh").classList.toggle("active", currentLang === "zh");
+      document.getElementById("lang-en").classList.toggle("text-slate-600", currentLang !== "en");
+      document.getElementById("lang-zh").classList.toggle("text-slate-600", currentLang !== "zh");
+
+      renderLattice();
+      renderHarmonicCharts();
+      renderMnistCharts();
+      renderTable1();
+      renderPwtdpCharts();
+      renderCompareTaxonomy();
+      renderCompareLab();
+      renderCompareBench();
+    }
+
+    // =========================================================================
+    // 2. MATH HELPERS & TAB 1 (4-CLIENT BOOLEAN LATTICE)
+    // =========================================================================
+    function popcount(x) {
+      let c = 0;
+      while (x) { x &= x - 1; c++; }
+      return c;
+    }
+
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      let res = 1;
+      for (let i = 1; i <= Math.min(r, n - r); i++) res = (res * (n - i + 1)) / i;
+      return res;
+    }
+
+    function harmonic(m) {
+      let s = 0;
+      for (let i = 1; i <= m; i++) s += 1 / i;
+      return s;
+    }
+
+    function maskToSetStr(mask, n) {
+      if (mask === 0) return "∅";
+      const arr = [];
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) arr.push(i + 1);
+      return "{" + arr.join(", ") + "}";
+    }
+
+    function exactShapley(V, n) {
+      const fact = [1];
+      for (let i = 1; i <= n; i++) fact.push(fact[i - 1] * i);
+      const phi = new Array(n).fill(0);
+      const full = (1 << n) - 1;
+      for (let mask = 0; mask < full; mask++) {
+        const r = popcount(mask);
+        const w = (fact[r] * fact[n - r - 1]) / fact[n];
+        for (let i = 0; i < n; i++) {
+          if (!(mask & (1 << i))) {
+            phi[i] += w * (V[mask | (1 << i)] - V[mask]);
+          }
+        }
+      }
+      return phi;
+    }
+
+    function buildLatticeState() {
+      const n = 4;
+      const regime = document.getElementById("lat-regime").value;
+      const op = document.getElementById("lat-op").value;
+      const k = parseInt(document.getElementById("lat-k").value, 10);
+
+      const u = [0.20, 0.35, 0.55, 0.80];
+      const p = regime === "affine_unbal" ? [1, 2, 4, 8] : [1, 1, 1, 1];
+      const gShift = regime === "affine_shift" ? [0, 0.05, 0.14, 0.24, 0.30] : [0, 0, 0, 0, 0];
+      const v0 = 0.10;
+      const size = 1 << n;
+      const V = new Array(size).fill(0);
+      const pSum = new Array(size).fill(0);
+      V[0] = v0;
+
+      for (let mask = 1; mask < size; mask++) {
+        const r = popcount(mask);
+        let ps = 0;
+        let avgU = 0;
+        for (let i = 0; i < n; i++) {
+          if (mask & (1 << i)) {
+            ps += p[i];
+            avgU += p[i] * u[i];
+          }
+        }
+        pSum[mask] = ps;
+        avgU /= ps;
+        if (regime === "quadratic") {
+          const centered = avgU - 0.475;
+          V[mask] = v0 + avgU - 0.9 * centered * centered;
+        } else {
+          V[mask] = v0 + avgU + gShift[r];
+        }
+      }
+
+      const Vhat = new Array(size).fill(0);
+      const E = new Array(size).fill(0);
+      Vhat[0] = V[0];
+      Vhat[size - 1] = V[size - 1];
+
+      for (let r = 1; r <= n - 1; r++) {
+        for (let mask = 1; mask < size - 1; mask++) {
+          if (popcount(mask) !== r) continue;
+          let predAvg = 0;
+          if (r >= 2) {
+            if (op === "wtdp") {
+              for (let i = 0; i < n; i++) {
+                if (mask & (1 << i)) predAvg += Vhat[mask ^ (1 << i)];
+              }
+              predAvg /= r;
+            } else {
+              for (let i = 0; i < n; i++) {
+                if (mask & (1 << i)) {
+                  const prev = mask ^ (1 << i);
+                  predAvg += pSum[prev] * Vhat[prev];
+                }
+              }
+              predAvg /= (r - 1) * pSum[mask];
+            }
+          }
+          if (r <= k) {
+            Vhat[mask] = V[mask];
+            E[mask] = r === 1 ? Vhat[mask] - v0 : Vhat[mask] - predAvg;
+          } else {
+            Vhat[mask] = predAvg;
+            E[mask] = 0;
+          }
+        }
+      }
+
+      const phiTrue = exactShapley(V, n);
+      const phiHat = exactShapley(Vhat, n);
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (phiHat[i] - phiTrue[i]) ** 2;
+        den += phiTrue[i] ** 2;
+      }
+      const relL2 = den > 0 ? (100 * Math.sqrt(num / den)) : 0;
+
+      return { n, k, op, regime, p, pSum, V, Vhat, E, phiTrue, phiHat, relL2 };
+    }
+
+    function renderLattice() {
+      const st = buildLatticeState();
+      const svg = document.getElementById("lattice-svg");
+      const layers = [[], [], [], [], []];
+      for (let m = 0; m < 16; m++) layers[popcount(m)].push(m);
+
+      const yCoords = [365, 285, 205, 125, 45];
+      const pos = {};
+      for (let r = 0; r <= 4; r++) {
+        const arr = layers[r];
+        const span = 640;
+        const startX = 60 + (span - (arr.length - 1) * Math.min(118, span / Math.max(1, arr.length - 1))) / 2;
+        const step = arr.length > 1 ? Math.min(118, span / (arr.length - 1)) : 0;
+        arr.forEach((m, idx) => {
+          pos[m] = { x: startX + idx * step, y: yCoords[r] };
+        });
+      }
+
+      let html = "";
+      // Layer labels
+      for (let r = 0; r <= 4; r++) {
+        html += `<text x="14" y="${yCoords[r] + 4}" font-size="11" font-weight="600" fill="#64748b">r=${r}</text>`;
+      }
+      // Edges
+      for (let m = 0; m < 16; m++) {
+        for (let i = 0; i < 4; i++) {
+          if (!(m & (1 << i))) {
+            const nxt = m | (1 << i);
+            const hl = (nxt === selectedMask) || (m === selectedMask);
+            html += `<line x1="${pos[m].x}" y1="${pos[m].y}" x2="${pos[nxt].x}" y2="${pos[nxt].y}" stroke="${hl ? '#4f46e5' : '#cbd5e1'}" stroke-width="${hl ? 2.2 : 1.1}" stroke-opacity="${hl ? 0.9 : 0.75}" />`;
+          }
+        }
+      }
+      // Nodes
+      for (let m = 0; m < 16; m++) {
+        const r = popcount(m);
+        const isImputed = r > st.k && r < 4;
+        const isSel = m === selectedMask;
+        const fill = isImputed ? "#f59e0b" : "#4f46e5";
+        const stroke = isSel ? "#e11d48" : "#ffffff";
+        const sw = isSel ? 3.5 : 2;
+        html += `
+          <g class="lattice-node" data-mask="${m}">
+            <rect x="${pos[m].x - 35}" y="${pos[m].y - 17}" width="70" height="34" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+            <text x="${pos[m].x}" y="${pos[m].y - 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">${maskToSetStr(m, 4)}</text>
+            <text x="${pos[m].x}" y="${pos[m].y + 11}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#f8fafc">${st.Vhat[m].toFixed(3)}</text>
+          </g>
+        `;
+      }
+      svg.innerHTML = html;
+      svg.querySelectorAll(".lattice-node").forEach((node) => {
+        node.addEventListener("click", () => {
+          selectedMask = parseInt(node.getAttribute("data-mask"), 10);
+          renderLattice();
+        });
+      });
+
+      // Inspector
+      const rSel = popcount(selectedMask);
+      const isImpSel = rSel > st.k && rSel < 4;
+      const badge = document.getElementById("insp-badge");
+      badge.textContent = isImpSel ? t("badgeImputed") : t("badgeExact");
+      badge.className = isImpSel
+        ? "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"
+        : "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800";
+
+      document.getElementById("insp-set").textContent = maskToSetStr(selectedMask, 4);
+      document.getElementById("insp-size").textContent = `${rSel} / ${st.pSum[selectedMask].toFixed(1)}`;
+      document.getElementById("insp-true").textContent = st.V[selectedMask].toFixed(4);
+      document.getElementById("insp-surr").textContent = st.Vhat[selectedMask].toFixed(4);
+      const diff = st.Vhat[selectedMask] - st.V[selectedMask];
+      document.getElementById("insp-err").textContent = (diff >= 0 ? "+" : "") + diff.toFixed(5);
+      document.getElementById("insp-innov").textContent = (st.E[selectedMask] >= 0 ? "+" : "") + st.E[selectedMask].toFixed(5);
+      document.getElementById("insp-explain").textContent =
+        (rSel === 0 || rSel === 4) ? t("inspNoteEndpoint") : (isImpSel ? t("inspNoteImputed") : t("inspNoteEval"));
+
+      // Allocation audit
+      const badgeL2 = document.getElementById("lat-rel-l2");
+      badgeL2.textContent = `Rel-L₂: ${st.relL2 < 1e-9 ? "0.000%" : st.relL2.toFixed(3) + "%"}`;
+      badgeL2.className = st.relL2 < 1e-6
+        ? "font-mono-num text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+        : "font-mono-num text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+
+      const maxPhi = Math.max(...st.phiTrue.map(Math.abs), ...st.phiHat.map(Math.abs), 0.01);
+      const barsEl = document.getElementById("lat-phi-bars");
+      barsEl.innerHTML = st.phiTrue.map((val, idx) => {
+        const vh = st.phiHat[idx];
+        const w1 = Math.min(100, (Math.abs(val) / maxPhi) * 100);
+        const w2 = Math.min(100, (Math.abs(vh) / maxPhi) * 100);
+        return `
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-semibold text-slate-700">${t("lblClient")} ${idx + 1} (p=${st.p[idx]})</span>
+              <span class="font-mono-num text-slate-600">${t("lblExactShort")} ${val.toFixed(4)} | ${t("lblSurrShort")} ${vh.toFixed(4)}</span>
+            </div>
+            <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width:${w1}%"></div>
+            </div>
+            <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500 rounded-full" style="width:${w2}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const sumHat = st.phiHat.reduce((a, b) => a + b, 0);
+      const targetEff = st.V[15] - st.V[0];
+      document.getElementById("lat-eff-val").textContent = `${sumHat.toFixed(4)} = ${targetEff.toFixed(4)}`;
+    }
+
+    // =========================================================================
+    // 3. TAB 2 (HARMONIC COLLAPSE & REOPENING)
+    // =========================================================================
+    function renderHarmonicCharts() {
+      const n = parseInt(document.getElementById("slider-n").value, 10);
+      const kSlider = document.getElementById("slider-k");
+      const maxK = Math.min(8, n - 2);
+      kSlider.max = String(maxK);
+      let k = parseInt(kSlider.value, 10);
+      if (k > maxK) { k = maxK; kSlider.value = String(k); }
+
+      document.getElementById("val-n").textContent = String(n);
+      document.getElementById("val-k").textContent = String(k);
+
+      const bk = k * (harmonic(n - 1) - harmonic(k - 1));
+      let calls = 2;
+      for (let r = 1; r <= k; r++) calls += nCr(n, r);
+      const totalStates = Math.pow(2, n);
+
+      // Exact quadratic factor S(n,k) from Corollary 1
+      let snk = 0;
+      for (let r = k + 1; r <= n - 1; r++) {
+        snk += (1 / (n * r)) * ((n - 2 * k) / (n - 1) - (n - 2 * r) / (r * (n - 1))) * 0; // exact formula below
+      }
+      // Exact S(n,k) = (1/(n(n-1))) * sum_{r=k+1}^{n-1} ((n-2k)/(k*r) - (n-2r)/r^2) ... wait: from Cor 1:
+      // D_r = (n-2r)/(2r^2) ... exact S(n,k) = (1/(n(n-1))) * sum_{r=k+1}^{n-1} [ (k/r)*(n-2k)/(k^2) - (n-2r)/r^2 ] * 0.5?
+      // Exact normalized scaling S(n,k) = (1/n) * sum_{r=k+1}^{n-1} ((r-k)/(r^2*k)) * (n - ...):
+      // From Cor 1 exact identity: sum_{r=k+1}^{n-1} (1/n) * (n*(r-k)/(k*r^2)) -> S(n,k) = (1/n) * sum_{r=k+1}^{n-1} (r-k)/(k*r^2) * ...
+      // Specifically: for centered quadratic, (k/r)*D_k - D_r = (A_i / (2(n-1))) * [ (k/r)*(n-2k)/k^2 - (n-2r)/r^2 ] * (n-1)...
+      // Let's use the exact simplified positive factor S(n,k) = (1/(n*k)) * sum_{r=k+1}^{n-1} (r-k) / (r^2) * (n / (n-1))?
+      // Wait: check at n=10: for k=1,2,3: sum_{r=k+1}^{9} ((1/(k*r)) - (1/r^2)) = (1/k)*(H_9 - H_k) - sum_{r=k+1}^9 1/r^2
+      // Let's compute exact c_k = sum_{r=k+1}^{n-1} ( (n-2k)/(k*r) - (n-2r)/(r*r) ) / (2 * n * (n - 1)) -> ratio c2/c1 at n=10!
+      function exactCk(nn, kk) {
+        let s = 0;
+        for (let r = kk + 1; r <= nn - 1; r++) {
+          s += ((nn - 2 * kk) / (kk * r) - (nn - 2 * r) / (r * r));
+        }
+        return s / (2 * nn * (nn - 1));
+      }
+      const cVal = exactCk(n, k);
+      const asymp = Math.log(n / k) / (n * k);
+
+      const rs = [];
+      const wTrig = [];
+      for (let r = 1; r <= n - 1; r++) {
+        rs.push(r);
+        wTrig.push(1 / (n * nCr(n - 1, r - 1)));
+      }
+      const minW = Math.min(...wTrig);
+      const maxW = Math.max(...wTrig);
+
+      document.getElementById("kpi-bk-val").textContent = bk.toFixed(4);
+      document.getElementById("kpi-calls-val").textContent = calls.toLocaleString();
+      document.getElementById("kpi-calls-sub").textContent = `${((100 * calls) / totalStates).toFixed(2)}% / ${totalStates.toLocaleString()}`;
+      document.getElementById("kpi-quad-val").textContent = cVal.toFixed(4);
+      document.getElementById("kpi-quad-sub").textContent = `log(n/k)/(nk) = ${asymp.toFixed(4)}`;
+      document.getElementById("kpi-wmin-val").textContent = `${Math.round(maxW / minW).toLocaleString()}×`;
+
+      // Chart A: Triggering weight w_{r-1} + MNIST-NonIID adaptive overlay when n=10
+      const mnistAdaptive = [10, 45, 120, 172, 0, 0, 0, 45, 10];
+      const datasetsA = [
+        {
+          type: "bar",
+          label: t("lblTriggerW"),
+          data: wTrig,
+          backgroundColor: "rgba(99, 102, 241, 0.32)",
+          borderColor: "#4338ca",
+          borderWidth: 1,
+          yAxisID: "y"
+        }
+      ];
+      if (n === 10) {
+        datasetsA.push({
+          type: "line",
+          label: t("lblAdaptiveEvals"),
+          data: mnistAdaptive,
+          borderColor: "#d97706",
+          backgroundColor: "#d97706",
+          borderWidth: 2.2,
+          pointRadius: 4,
+          tension: 0.12,
+          yAxisID: "y1"
+        });
+      }
+
+      if (charts.reopening) charts.reopening.destroy();
+      charts.reopening = new Chart(document.getElementById("chart-reopening"), {
+        data: { labels: rs.map(String), datasets: datasetsA },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: { title: { display: true, text: t("lblLayerX") } },
+            y: {
+              position: "left",
+              beginAtZero: true,
+              title: { display: true, text: t("lblTriggerW") }
+            },
+            y1: {
+              display: n === 10,
+              position: "right",
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: n === 10, text: t("lblAdaptiveEvals") }
+            }
+          }
+        }
+      });
+
+      // Chart B: b_k vs Reduced Shapley
+      const ks = [];
+      const bks = [];
+      const reds = [];
+      for (let kk = 1; kk <= n - 1; kk++) {
+        ks.push(kk);
+        bks.push(kk * (harmonic(n - 1) - harmonic(kk - 1)));
+        reds.push(1.0);
+      }
+      if (charts.bk) charts.bk.destroy();
+      charts.bk = new Chart(document.getElementById("chart-bk"), {
+        type: "line",
+        data: {
+          labels: ks.map((v) => `k=${v}`),
+          datasets: [
+            {
+              label: t("lblBkSeries"),
+              data: bks,
+              borderColor: "#0f766e",
+              backgroundColor: "rgba(15, 118, 110, 0.12)",
+              fill: true,
+              borderWidth: 2.4,
+              pointRadius: ks.map((v) => (v === k ? 7 : 3.5)),
+              pointBackgroundColor: ks.map((v) => (v === k ? "#dc2626" : "#0f766e"))
+            },
+            {
+              label: t("lblRedSeries"),
+              data: reds,
+              borderColor: "#64748b",
+              borderDash: [5, 5],
+              borderWidth: 1.6,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: t("lblCutoffX") } },
+            y: { beginAtZero: true, title: { display: true, text: "b_k" } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. TAB 3 (VERIFIED ROUND-0 MNIST REPLAY)
+    // =========================================================================
+    const TABLE1_ROWS = [
+      { nameEn: "Equal Baseline", nameZh: "均分基线", calls: "2", iidL2: "1.661", iidMape: "1.264", iidInv: "—", niidL2: "15.464", niidMape: "13.957", niidInv: "—" },
+      { nameEn: "Fixed k = 1", nameZh: "固定 k = 1", calls: "12", iidL2: "0.629", iidMape: "0.529", iidInv: "12", niidL2: "25.393", niidMape: "23.305", niidInv: "7" },
+      { nameEn: "Reduced k = 2 (b_r = 1)", nameZh: "Reduced k = 2 (b_r = 1)", calls: "57", iidL2: "0.964", iidMape: "0.709", iidInv: "9", niidL2: "8.344", niidMape: "6.476", niidInv: "7", hl: "bg-indigo-50/60" },
+      { nameEn: "Fixed k = 2 (WTDP)", nameZh: "固定 k = 2 (WTDP)", calls: "57", iidL2: "0.267", iidMape: "0.183", iidInv: "3", niidL2: "19.926", niidMape: "17.460", niidInv: "7", hl: "bg-indigo-50/60" },
+      { nameEn: "Fixed k = 3", nameZh: "固定 k = 3", calls: "177", iidL2: "0.215", iidMape: "0.144", iidInv: "1", niidL2: "13.031", niidMape: "11.976", niidInv: "8" },
+      { nameEn: "Fixed k = 4", nameZh: "固定 k = 4", calls: "387", iidL2: "0.171", iidMape: "0.120", iidInv: "1", niidL2: "8.844", niidMape: "7.968", niidInv: "6" },
+      { nameEn: "Fixed k = 5", nameZh: "固定 k = 5", calls: "639", iidL2: "0.140", iidMape: "0.101", iidInv: "0", niidL2: "5.627", niidMape: "4.739", niidInv: "2" },
+      { nameEn: "Fixed k = 6", nameZh: "固定 k = 6", calls: "849", iidL2: "0.115", iidMape: "0.087", iidInv: "0", niidL2: "2.866", niidMape: "2.240", niidInv: "1" },
+      { nameEn: "Adaptive WTDP-S", nameZh: "自适应 WTDP-S", calls: "54 / 404", iidL2: "0.270", iidMape: "0.227", iidInv: "3", niidL2: "3.620", niidMape: "3.144", niidInv: "1", hl: "bg-amber-50/60" },
+      { nameEn: "  skip layer 9", nameZh: "  跳过第 9 层", calls: "54 / 394", iidL2: "0.270", iidMape: "0.227", iidInv: "3", niidL2: "3.892", niidMape: "3.377", niidInv: "1" },
+      { nameEn: "  skip layer 8", nameZh: "  跳过第 8 层", calls: "54 / 359", iidL2: "0.270", iidMape: "0.227", iidInv: "3", niidL2: "5.556", niidMape: "4.886", niidInv: "0" },
+      { nameEn: "  skip layers 8, 9", nameZh: "  跳过第 8, 9 层", calls: "54 / 349", iidL2: "0.270", iidMape: "0.227", iidInv: "3", niidL2: "7.602", niidMape: "6.668", niidInv: "4" }
+    ];
+
+    function renderTable1() {
+      const tbody = document.getElementById("table1-body");
+      tbody.innerHTML = TABLE1_ROWS.map((r) => `
+        <tr class="${r.hl || ''}">
+          <td class="px-3 py-1.5 font-sans font-medium text-slate-800 whitespace-pre">${currentLang === "zh" ? r.nameZh : r.nameEn}</td>
+          <td class="px-3 py-1.5 text-right text-slate-600">${r.calls}</td>
+          <td class="px-3 py-1.5 text-right text-indigo-800 t1-iid">${r.iidL2}</td>
+          <td class="px-3 py-1.5 text-right text-slate-600 t1-iid">${r.iidMape}</td>
+          <td class="px-3 py-1.5 text-right text-slate-600 t1-iid">${r.iidInv}</td>
+          <td class="px-3 py-1.5 text-right text-rose-800 t1-niid">${r.niidL2}</td>
+          <td class="px-3 py-1.5 text-right text-slate-600 t1-niid">${r.niidMape}</td>
+          <td class="px-3 py-1.5 text-right text-slate-600 t1-niid">${r.niidInv}</td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".t1-iid").forEach((el) => el.classList.toggle("hidden", t1Filter === "niid"));
+      document.querySelectorAll(".t1-niid").forEach((el) => el.classList.toggle("hidden", t1Filter === "iid"));
+    }
+
+    function renderMnistCharts() {
+      if (charts.mnistErr) charts.mnistErr.destroy();
+      charts.mnistErr = new Chart(document.getElementById("chart-mnist-err"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "MNIST-IID: Fixed-k",
+              showLine: true,
+              borderColor: "#1d4ed8",
+              backgroundColor: "#1d4ed8",
+              borderWidth: 2,
+              pointRadius: 4,
+              data: [{x:12,y:0.629},{x:57,y:0.267},{x:177,y:0.215},{x:387,y:0.171},{x:639,y:0.140},{x:849,y:0.115}]
+            },
+            {
+              label: "MNIST-NonIID: Fixed-k",
+              showLine: true,
+              borderColor: "#dc2626",
+              backgroundColor: "#dc2626",
+              borderWidth: 2,
+              pointRadius: 4,
+              data: [{x:12,y:25.393},{x:57,y:19.926},{x:177,y:13.031},{x:387,y:8.844},{x:639,y:5.627},{x:849,y:2.866}]
+            },
+            {
+              label: "Reduced k=2 (IID / NonIID)",
+              borderColor: "#475569",
+              backgroundColor: "#475569",
+              pointStyle: "rectRot",
+              pointRadius: 6,
+              data: [{x:57,y:0.964},{x:57,y:8.344}]
+            },
+            {
+              label: "Adaptive WTDP-S (54 / 404)",
+              borderColor: "#d97706",
+              backgroundColor: "#d97706",
+              pointStyle: "star",
+              pointRadius: 8,
+              data: [{x:54,y:0.270},{x:404,y:3.620}]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 0, max: 900, title: { display: true, text: t("lblEvalX") } },
+            y: { type: "logarithmic", min: 0.08, max: 40, title: { display: true, text: t("lblRelL2Y") } }
+          }
+        }
+      });
+
+      if (charts.mnistCos) charts.mnistCos.destroy();
+      charts.mnistCos = new Chart(document.getElementById("chart-mnist-cos"), {
+        type: "line",
+        data: {
+          labels: ["2", "3", "4", "5", "6", "7", "8", "9"],
+          datasets: [
+            {
+              label: "MNIST-IID",
+              data: [1.0000, 0.9956, 0.9898, 0.9865, 0.9808, 0.9698, 0.9139, 0.8177],
+              borderColor: "#1d4ed8",
+              backgroundColor: "#1d4ed8",
+              borderWidth: 2.2,
+              pointRadius: 4
+            },
+            {
+              label: "MNIST-NonIID",
+              data: [1.0000, 0.8869, 0.0825, -0.4464, -0.6419, -0.7131, -0.7580, -0.7623],
+              borderColor: "#dc2626",
+              backgroundColor: "#dc2626",
+              borderWidth: 2.2,
+              pointRadius: 4
+            },
+            {
+              label: "cos = 0",
+              data: [0, 0, 0, 0, 0, 0, 0, 0],
+              borderColor: "#94a3b8",
+              borderDash: [5, 5],
+              borderWidth: 1.2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: t("lblLayerX") } },
+            y: { min: -1.05, max: 1.1, title: { display: true, text: t("lblCosY") } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. TAB 4 (P-WTDP IMBALANCE & SCALING)
+    // =========================================================================
+    function renderPwtdpCharts() {
+      const rhos = ["1×", "2×", "5×", "10×", "20×", "50×"];
+      const titleEl = document.getElementById("pw-chart-title");
+      const subEl = document.getElementById("pw-chart-sub");
+
+      let dsPw;
+      if (pwMode === "500") {
+        titleEl.textContent = t("pwChartATitle500");
+        subEl.textContent = t("pwChartASub500");
+        dsPw = [
+          {
+            label: "Standard WTDP (k=2, 500 seeds)",
+            data: [7.665, 8.730, 12.401, 15.849, 19.554, 24.397],
+            borderColor: "#dc2626",
+            backgroundColor: "#dc2626",
+            borderDash: [5, 4],
+            borderWidth: 2.2,
+            pointRadius: 4.5
+          },
+          {
+            label: "P-WTDP (k=2, 500 seeds)",
+            data: [7.665, 8.091, 9.341, 10.104, 10.599, 11.205],
+            borderColor: "#1d4ed8",
+            backgroundColor: "rgba(29, 78, 216, 0.12)",
+            fill: true,
+            borderWidth: 2.5,
+            pointRadius: 4.5
+          }
+        ];
+      } else {
+        titleEl.textContent = t("pwChartATitle5");
+        subEl.textContent = t("pwChartASub5");
+        dsPw = [
+          { label: "WTDP (k=1)", data: [23.06, 24.13, 31.04, 37.12, 42.48, 48.08], borderColor: "#dc2626", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 3.5 },
+          { label: "P-WTDP (k=1)", data: [23.06, 22.46, 20.22, 18.68, 17.88, 17.78], borderColor: "#dc2626", borderWidth: 2.2, pointRadius: 3.5 },
+          { label: "WTDP (k=2)", data: [6.70, 7.55, 10.76, 14.38, 18.81, 24.88], borderColor: "#1d4ed8", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 3.5 },
+          { label: "P-WTDP (k=2)", data: [6.70, 7.03, 7.56, 7.70, 7.66, 7.92], borderColor: "#1d4ed8", borderWidth: 2.4, pointRadius: 4 },
+          { label: "WTDP (k=3)", data: [2.74, 3.16, 4.74, 6.68, 9.34, 13.44], borderColor: "#0f766e", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 3.5 },
+          { label: "P-WTDP (k=3)", data: [2.74, 2.95, 3.55, 4.06, 4.42, 4.67], borderColor: "#0f766e", borderWidth: 2.2, pointRadius: 3.5 }
+        ];
+      }
+
+      if (charts.pwtdp) charts.pwtdp.destroy();
+      charts.pwtdp = new Chart(document.getElementById("chart-pwtdp"), {
+        type: "line",
+        data: { labels: rhos, datasets: dsPw },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: t("lblRhoX") } },
+            y: { beginAtZero: true, title: { display: true, text: t("lblRelL2Y") } }
+          }
+        }
+      });
+
+      if (charts.timing) charts.timing.destroy();
+      charts.timing = new Chart(document.getElementById("chart-timing"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: t("lblFullDP"),
+              showLine: true,
+              borderColor: "#dc2626",
+              backgroundColor: "#dc2626",
+              borderWidth: 2.2,
+              pointRadius: 4.5,
+              data: [{x:8,y:0.244},{x:10,y:1.242},{x:12,y:5.349},{x:14,y:26.114},{x:16,y:110.985},{x:18,y:529.963}]
+            },
+            {
+              label: t("lblAlg1"),
+              showLine: true,
+              borderColor: "#1d4ed8",
+              backgroundColor: "#1d4ed8",
+              borderWidth: 2.4,
+              pointRadius: 4.5,
+              data: [{x:8,y:0.0048},{x:10,y:0.0066},{x:12,y:0.0076},{x:14,y:0.0115},{x:16,y:0.0136},{x:18,y:0.0170},{x:30,y:0.0453},{x:50,y:0.1326}]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 6, max: 52, title: { display: true, text: t("lblClientsX") } },
+            y: { type: "logarithmic", min: 0.002, max: 1000, title: { display: true, text: t("lblTimeY") } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. EVENT WIRING
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById("panel-" + target).classList.remove("hidden");
+        // Resize visible charts cleanly
+        Object.values(charts).forEach((ch) => { if (ch) ch.resize(); });
+      });
+    });
+
+    document.getElementById("lang-en").addEventListener("click", () => {
+      currentLang = "en";
+      applyTranslations();
+    });
+    document.getElementById("lang-zh").addEventListener("click", () => {
+      currentLang = "zh";
+      applyTranslations();
+    });
+
+    ["lat-regime", "lat-op", "lat-k"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderLattice);
+    });
+    document.getElementById("slider-n").addEventListener("input", renderHarmonicCharts);
+    document.getElementById("slider-k").addEventListener("input", renderHarmonicCharts);
+
+    [
+      ["t1-filter-both", "both"],
+      ["t1-filter-iid", "iid"],
+      ["t1-filter-niid", "niid"]
+    ].forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        t1Filter = mode;
+        ["t1-filter-both", "t1-filter-iid", "t1-filter-niid"].forEach((bid) => {
+          const b = document.getElementById(bid);
+          const active = bid === id;
+          b.className = active
+            ? "px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm"
+            : "px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900";
+        });
+        renderTable1();
+      });
+    });
+
+    [
+      ["pw-mode-500", "500"],
+      ["pw-mode-5", "5"]
+    ].forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        pwMode = mode;
+        ["pw-mode-500", "pw-mode-5"].forEach((bid) => {
+          const b = document.getElementById(bid);
+          const active = bid === id;
+          b.className = active
+            ? "px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm"
+            : "px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900";
+        });
+        renderPwtdpCharts();
+      });
+    });
+
+    // =========================================================================
+    // 5B. TAB 5: METHOD COMPARISON (EXACT MR / MC / GTG / WT / WTDP / P-WTDP)
+    // =========================================================================
+    function renderCompareTaxonomy() {
+      const rows = currentLang === "zh" ? [
+        ["精确 MR (Song et al., 2019)", "梯度重构枚举全部 2ⁿ 个联盟", "无截断（精确基准）", "零（确定性）", "严格守恒 (100%)", "精确基准"],
+        ["MC / TMC (Castro / Ghorbani)", "随机排列蒙特卡洛抽样", "TMC 按 |V(N)−V(S)| < ε 截断", "高（O(1/√M) 随机抖动）", "MC 守恒；TMC 未重缩放时泄漏", "无偏但高方差"],
+        ["GTG-Shapley (Liu et al., 2022)", "引导式 MC + 轮间/轮内双截断", "无权轮内截断 |V(N)−V(S)| < ε", "中-高（仍依赖排列抽样）", "截断尾部边际导致总值泄漏", "高偏斜下截断失真"],
+        ["WT-Shapley (消融变体)", "引导式 MC + 加权轮内截断", "U 型加权 w_|S|·|V(N)−V(S)| < ε", "中（保留 MC 排列方差）", "截断尾部边际仍有轻微泄漏", "受限于抽样方差"],
+        ["原 WTDP-Shapley (Yang et al., 2024)", "确定性分层 DP + 等权前驱平均", "U 型加权截断（可高层重开）", "零（完全确定性）", "严格守恒 (100%，代数恒等式)", "等权平均在极端 ρ 下偏斜"],
+        ["固定 k 调和塌缩 / P-WTDP (本文)", "显式 O(n^k) 塌缩 + 质量加权前驱平均", "固定层 k 或满足式 (18) 安全停止", "零（完全确定性）", "严格守恒 (100%，定理 2 & 5)", "P-WTDP 精确对齐加权 FedAvg"]
+      ] : [
+        ["Exact MR (Song et al., 2019)", "Gradient reconstruction over all 2ⁿ coalitions", "None (exact ground truth)", "Zero (deterministic)", "Exact (100%)", "Exact reference"],
+        ["MC / TMC (Castro / Ghorbani)", "Random permutation Monte Carlo sampling", "TMC zeroes tail when |V(N)−V(S)| < ε", "High (O(1/√M) noise)", "MC exact; TMC leaks if unrescaled", "Unbiased, high variance"],
+        ["GTG-Shapley (Liu et al., 2022)", "Guided MC + between/within-round truncation", "Unweighted |V(N)−V(S)| < ε", "Moderate–High (MC)", "Leaks total value on truncated tails", "Unweighted cutoff distorts"],
+        ["WT-Shapley (Ablation)", "Guided MC + weighted within-round truncation", "U-shaped w_|S|·|V(N)−V(S)| < ε", "Moderate (MC variance)", "Minor leakage on truncated tails", "Limited by MC noise"],
+        ["Original WTDP-Shapley (Yang et al., 2024)", "Deterministic layer-wise DP + equal predecessor avg", "U-shaped weighted (can reopen high r)", "Zero (deterministic)", "Exact (100%, algebraic identity)", "Degrades under extreme ρ"],
+        ["Fixed-k Collapse / P-WTDP (This Work)", "Closed-form O(n^k) + mass-weighted predecessor avg", "Fixed layer k or Eq. (18) safe stop", "Zero (deterministic)", "Exact (100%, Thm. 2 & 5)", "P-WTDP exact on weighted FedAvg"]
+      ];
+      const tbody = document.getElementById("cmp-tax-tbody");
+      tbody.innerHTML = rows.map((r, idx) => {
+        const hi = idx >= 4 ? "bg-indigo-50/35" : "";
+        return `<tr class="${hi} hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${r[0]}</td>
+          <td class="py-2.5 px-3 text-slate-700">${r[1]}</td>
+          <td class="py-2.5 px-3 text-slate-700">${r[2]}</td>
+          <td class="py-2.5 px-3 text-slate-700">${r[3]}</td>
+          <td class="py-2.5 px-3 font-medium ${idx === 2 ? "text-rose-700" : (idx >= 4 || idx === 0 ? "text-emerald-700" : "text-slate-700")}">${r[4]}</td>
+          <td class="py-2.5 px-3 text-slate-700">${r[5]}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function mulberry32(a) {
+      return function() {
+        let t0 = a += 0x6D2B79F5;
+        t0 = Math.imul(t0 ^ (t0 >>> 15), t0 | 1);
+        t0 ^= t0 + Math.imul(t0 ^ (t0 >>> 7), t0 | 61);
+        return ((t0 ^ (t0 >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function computeShapleyFromV(V, n) {
+      const size = 1 << n;
+      const phi = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) {
+        const bit = 1 << i;
+        let acc = 0;
+        for (let mask = 0; mask < size; mask++) {
+          if (mask & bit) continue;
+          const r = popcount(mask);
+          const w = 1 / (n * nCr(n - 1, r));
+          acc += w * (V[mask | bit] - V[mask]);
+        }
+        phi[i] = acc;
+      }
+      return phi;
+    }
+
+    function renderCompareLab() {
+      const M = parseInt(document.getElementById("cmp-slider-m").value, 10);
+      const eps = parseFloat(document.getElementById("cmp-slider-eps").value);
+      document.getElementById("cmp-val-m").textContent = String(M);
+      document.getElementById("cmp-val-eps").textContent = eps.toFixed(2);
+
+      const n = 6;
+      const size = 1 << n;
+      const u = [0.22, 0.34, 0.48, 0.60, 0.74, 0.90];
+      const p = cmpRho === 1 ? [1, 1, 1, 1, 1, 1]
+              : cmpRho === 10 ? [1, 1.5, 2.5, 4, 6.5, 10]
+              : [1, 2, 4, 9, 20, 50];
+      const v0 = 0.10;
+
+      // Exact coalition utilities V(C)
+      const V = new Array(size).fill(0);
+      const pSum = new Array(size).fill(0);
+      V[0] = v0;
+      for (let mask = 1; mask < size; mask++) {
+        let ps = 0, avgU = 0;
+        for (let i = 0; i < n; i++) {
+          if (mask & (1 << i)) {
+            ps += p[i];
+            avgU += p[i] * u[i];
+          }
+        }
+        pSum[mask] = ps;
+        avgU /= ps;
+        const c = avgU - 0.55;
+        V[mask] = v0 + avgU - 0.35 * c * c;
+      }
+      const vN = V[size - 1];
+      const totalGain = vN - v0;
+
+      // 1. Exact MR
+      const phiExact = computeShapleyFromV(V, n);
+
+      // 2. Original WTDP (k=2) & 3. P-WTDP (k=2)
+      const Vwtdp = new Array(size).fill(0);
+      const Vpwtdp = new Array(size).fill(0);
+      Vwtdp[0] = v0; Vpwtdp[0] = v0;
+      Vwtdp[size - 1] = vN; Vpwtdp[size - 1] = vN;
+      for (let r = 1; r <= n - 1; r++) {
+        for (let mask = 1; mask < size - 1; mask++) {
+          if (popcount(mask) !== r) continue;
+          if (r <= 2) {
+            Vwtdp[mask] = V[mask];
+            Vpwtdp[mask] = V[mask];
+          } else {
+            let sEq = 0, sMass = 0;
+            for (let i = 0; i < n; i++) {
+              if (mask & (1 << i)) {
+                const prev = mask ^ (1 << i);
+                sEq += Vwtdp[prev];
+                sMass += pSum[prev] * Vpwtdp[prev];
+              }
+            }
+            Vwtdp[mask] = sEq / r;
+            Vpwtdp[mask] = sMass / ((r - 1) * pSum[mask]);
+          }
+        }
+      }
+      const phiWtdp = computeShapleyFromV(Vwtdp, n);
+      const phiPwtdp = computeShapleyFromV(Vpwtdp, n);
+
+      // 4. MC Sampling & 5. GTG-Style Truncated MC (same M permutations)
+      const rng = mulberry32(1337 + cmpSeed * 97 + cmpRho * 13);
+      const phiMc = new Array(n).fill(0);
+      const phiGtg = new Array(n).fill(0);
+      for (let m = 0; m < M; m++) {
+        const perm = [0, 1, 2, 3, 4, 5];
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
+        }
+        let mask = 0;
+        let truncated = false;
+        for (let step = 0; step < n; step++) {
+          const c = perm[step];
+          const prevV = V[mask];
+          const nextMask = mask | (1 << c);
+          const nextV = V[nextMask];
+          const delta = nextV - prevV;
+          phiMc[c] += delta;
+          if (!truncated) {
+            if (step > 0 && Math.abs(vN - prevV) < eps) {
+              truncated = true;
+            } else {
+              phiGtg[c] += delta;
+            }
+          }
+          mask = nextMask;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        phiMc[i] /= M;
+        phiGtg[i] /= M;
+      }
+
+      const relL1 = (est) => {
+        let num = 0, den = 0;
+        for (let i = 0; i < n; i++) {
+          num += Math.abs(est[i] - phiExact[i]);
+          den += Math.abs(phiExact[i]);
+        }
+        return den > 0 ? (100 * num) / den : 0;
+      };
+      const effPct = (est) => {
+        const s = est.reduce((a, b) => a + b, 0);
+        return totalGain > 0 ? (100 * s) / totalGain : 100;
+      };
+
+      const errMc = relL1(phiMc);
+      const errGtg = relL1(phiGtg);
+      const errWtdp = relL1(phiWtdp);
+      const errPwtdp = relL1(phiPwtdp);
+
+      const effMc = effPct(phiMc);
+      const effGtg = effPct(phiGtg);
+      const effWtdp = effPct(phiWtdp);
+      const effPwtdp = effPct(phiPwtdp);
+
+      document.getElementById("cmp-kpi-mc-val").textContent = errMc.toFixed(2) + "%";
+      document.getElementById("cmp-kpi-mc-sub").textContent = t("cmpSeedLbl") + cmpSeed + " · M=" + M;
+      document.getElementById("cmp-kpi-gtg-val").textContent = errGtg.toFixed(2) + "%";
+      document.getElementById("cmp-kpi-gtg-sub").textContent = t("cmpLeakLbl") + effGtg.toFixed(1) + "%";
+      document.getElementById("cmp-kpi-wtdp-val").textContent = errWtdp.toFixed(2) + "%";
+      document.getElementById("cmp-kpi-wtdp-sub").textContent = t("cmpZeroVar");
+      document.getElementById("cmp-kpi-pwtdp-val").textContent = errPwtdp.toFixed(2) + "%";
+      document.getElementById("cmp-kpi-pwtdp-sub").textContent = t("cmpZeroVar");
+
+      // Chart 1: Client-level Shapley attributions
+      const clientLabels = [0, 1, 2, 3, 4, 5].map((i) => `C${i + 1} (p=${p[i]})`);
+      if (charts.cmpAttr) charts.cmpAttr.destroy();
+      charts.cmpAttr = new Chart(document.getElementById("chart-cmp-attr"), {
+        type: "bar",
+        data: {
+          labels: clientLabels,
+          datasets: [
+            { label: t("cmpExactLbl"), data: phiExact, backgroundColor: "#0f172a" },
+            { label: t("cmpMcLbl"), data: phiMc, backgroundColor: "#f59e0b" },
+            { label: t("cmpGtgLbl"), data: phiGtg, backgroundColor: "#e11d48" },
+            { label: t("cmpWtdpLbl"), data: phiWtdp, backgroundColor: "#6366f1" },
+            { label: t("cmpPwtdpLbl"), data: phiPwtdp, backgroundColor: "#10b981" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            y: { title: { display: true, text: t("cmpAxisPhi"), font: { size: 11 } } },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      // Chart 2: Efficiency Conservation vs Relative L1 Error
+      if (charts.cmpEff) charts.cmpEff.destroy();
+      charts.cmpEff = new Chart(document.getElementById("chart-cmp-eff"), {
+        type: "bar",
+        data: {
+          labels: [t("cmpMcLbl"), t("cmpGtgLbl"), t("cmpWtdpLbl"), t("cmpPwtdpLbl")],
+          datasets: [
+            {
+              label: t("cmpLegEff"),
+              data: [effMc, effGtg, effWtdp, effPwtdp],
+              backgroundColor: ["#0ea5e9", "#fb7185", "#4f46e5", "#059669"]
+            },
+            {
+              label: t("cmpLegErr"),
+              data: [errMc, errGtg, errWtdp, errPwtdp],
+              backgroundColor: ["#f59e0b", "#be123c", "#a5b4fc", "#6ee7b7"]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            y: { beginAtZero: true, max: 115, title: { display: true, text: t("cmpAxisPct"), font: { size: 11 } } },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderCompareBench() {
+      let labels, gtgData, wtData, wtdpData, yTitle, noteTitle, noteBody;
+      if (cmpBenchMode === "cost") {
+        labels = currentLang === "zh"
+          ? ["MNIST-IID (~186–197 次评估)", "MNIST-NonIID (~140–157 次评估)"]
+          : ["MNIST-IID (~186–197 calls)", "MNIST-NonIID (~140–157 calls)"];
+        gtgData = [0.555, 40.5];
+        wtData = [0.661, 5.99];
+        wtdpData = [0.128, 6.27];
+        yTitle = t("cmpBenchAxisErr");
+        noteTitle = t("cmpBenchCostTitle");
+        noteBody = t("cmpBenchCostBody");
+      } else if (cmpBenchMode === "acc") {
+        labels = currentLang === "zh"
+          ? ["MNIST-IID (~0.23–0.28% 误差)", "MNIST-NonIID (~5.8–6.0% 误差)"]
+          : ["MNIST-IID (~0.23–0.28% error)", "MNIST-NonIID (~5.8–6.0% error)"];
+        gtgData = [921, 1017];
+        wtData = [677, 140];
+        wtdpData = [54, 251];
+        yTitle = t("cmpBenchAxisCalls");
+        noteTitle = t("cmpBenchAccTitle");
+        noteBody = t("cmpBenchAccBody");
+      } else {
+        labels = currentLang === "zh"
+          ? ["燃气巡检 V1 (49 次评估)", "燃气巡检 V2 (43 次评估)"]
+          : ["Gas Inspection V1 (49 calls)", "Gas Inspection V2 (43 calls)"];
+        gtgData = [2.66, 0.826];
+        wtData = [2.38, 0.518];
+        wtdpData = [0.096, 0.0529];
+        yTitle = t("cmpBenchAxisErr");
+        noteTitle = t("cmpBenchGasTitle");
+        noteBody = t("cmpBenchGasBody");
+      }
+
+      document.getElementById("cmp-bench-note-title").textContent = noteTitle;
+      document.getElementById("cmp-bench-note-body").textContent = noteBody;
+
+      if (charts.cmpBench) charts.cmpBench.destroy();
+      charts.cmpBench = new Chart(document.getElementById("chart-cmp-bench"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "GTG-Shapley (GTG-S)", data: gtgData, backgroundColor: "#e11d48" },
+            { label: "WT-Shapley (WT-S)", data: wtData, backgroundColor: "#f59e0b" },
+            { label: "WTDP-Shapley (WTDP-S)", data: wtdpData, backgroundColor: "#4f46e5" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: yTitle, font: { size: 11 } } },
+            x: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    document.getElementById("cmp-slider-m").addEventListener("input", renderCompareLab);
+    document.getElementById("cmp-slider-eps").addEventListener("input", renderCompareLab);
+    document.getElementById("cmp-resample").addEventListener("click", () => {
+      cmpSeed += 1;
+      renderCompareLab();
+    });
+
+    [
+      ["cmp-rho-1", 1],
+      ["cmp-rho-10", 10],
+      ["cmp-rho-50", 50]
+    ].forEach(([id, val]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        cmpRho = val;
+        ["cmp-rho-1", "cmp-rho-10", "cmp-rho-50"].forEach((bid) => {
+          const b = document.getElementById(bid);
+          const active = bid === id;
+          b.className = active
+            ? "px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm"
+            : "px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900";
+        });
+        renderCompareLab();
+      });
+    });
+
+    [
+      ["cmp-bench-cost", "cost"],
+      ["cmp-bench-acc", "acc"],
+      ["cmp-bench-gas", "gas"]
+    ].forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        cmpBenchMode = mode;
+        ["cmp-bench-cost", "cmp-bench-acc", "cmp-bench-gas"].forEach((bid) => {
+          const b = document.getElementById(bid);
+          const active = bid === id;
+          b.className = active
+            ? "px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm"
+            : "px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900";
+        });
+        renderCompareBench();
+      });
+    });
+
+    // Initial Render (English Default)
+    applyTranslations();
+  </script>
+</body>
+</html>

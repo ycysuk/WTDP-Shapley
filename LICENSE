@@ -1,0 +1,47 @@
+Copyright (c) 2024-2026 Chengyi Yang (Digital Research Institute, ENN Group).
+All patent rights reserved.
+
+================================================================================
+1. PATENT RIGHTS RESERVATION (NO PATENT LICENSE)
+================================================================================
+
+The underlying WTDP-Shapley federated learning contribution evaluation method
+and related technologies described in the associated publications are protected
+by patent rights.
+
+NOTHING IN THIS REPOSITORY—INCLUDING ANY TEXT, MATHEMATICAL EXPOSITION,
+THEORETICAL ANALYSIS, FIGURES, DIAGRAMS, OR INTERACTIVE VISUALIZATIONS—GRANTS
+ANY EXPRESS OR IMPLIED LICENSE, COVENANT NOT TO SUE, OR OTHER RIGHT UNDER ANY
+PATENT OR PATENT APPLICATION.
+
+Any commercial, industrial, or production implementation of the patented method
+requires separate written authorization from the patent holder.
+
+================================================================================
+2. CONTENT LICENSE: CC BY-NC-ND 4.0 (DOCUMENTATION & VISUALIZATIONS ONLY)
+================================================================================
+
+Subject to Section 1 (Patent Rights Reservation), the original written
+exposition, mathematical commentary, and interactive visualization content in
+this repository are licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License
+(CC BY-NC-ND 4.0).
+
+Under CC BY-NC-ND 4.0, you are free to:
+  - Share: copy and redistribute the material in any medium or format for
+    non-commercial, academic, or educational viewing.
+
+Under the following terms:
+  - Attribution (BY): You must give appropriate credit to the author
+    (Chengyi Yang) and cite the original paper (Yang et al., IEEE Transactions
+    on Big Data, vol. 10, no. 6, pp. 1028-1037, 2024,
+    doi:10.1109/TBDATA.2022.3198733), provide a link to the license, and
+    indicate if changes were made.
+  - NonCommercial (NC): You may not use the material for commercial purposes.
+  - NoDerivatives (ND): If you remix, transform, or build upon the material,
+    you may not distribute the modified material.
+  - No Patent Grant: Per Section 2(b)(2) of the CC BY-NC-ND 4.0 legal code,
+    patent and trademark rights are explicitly NOT licensed.
+
+Full legal code of CC BY-NC-ND 4.0:
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
